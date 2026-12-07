@@ -1,4 +1,5 @@
 name: tablero
+# Publica el tablero de dashboard/ en GitHub Pages cada vez que cambia.
 on:
   push:
     branches: [main]
