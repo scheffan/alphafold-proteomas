@@ -180,6 +180,8 @@ Sin descargar nada, ya se pueden reproducir los pasos 3 a 6 y los tests, porque 
 6. Reconstruir el tablero: `python dashboard/build.py`.
 7. Correr los tests (≈ 7 segundos): `python -m pytest -q`. También corren solos en cada `push` (GitHub Actions).
 
+**Sumar organismos.** Bajar el `.tar` del proteoma nuevo de AlphaFold DB a la carpeta del proyecto y correr `python extraer_metricas.py . --borrar-tar` (en Windows, `agregar_organismos.bat`). El script procesa solo los organismos que no tienen todavía su `metricas_<ORGANISMO>.csv`, borra cada `.tar` al terminar y rearma `metricas_proteomas.csv` con todos los organismos. Así el pico de disco es un solo archivo grande a la vez.
+
 Las descargas de GO, InterPro y PDB no tienen script en el repositorio: se hicieron con las llamadas de un asistente a las API públicas (UniProt, InterPro, RCSB PDB) y sus resultados crudos están en `funcion/` y `validacion/`.
 
 ## Estructura del repositorio
@@ -187,7 +189,8 @@ Las descargas de GO, InterPro y PDB no tienen script en el repositorio: se hicie
 ```
 README.md                       este documento
 requirements.txt                dependencias (numpy, pandas, scipy, pytest)
-extraer_metricas.py             paso 1: métricas por proteína desde los .tar
+extraer_metricas.py             paso 1: métricas por proteína desde los .tar (--borrar-tar, --rehacer)
+agregar_organismos.bat          atajo de Windows: procesa los .tar nuevos y los borra
 extraer_estructuras.py          extrae las 317 estructuras 3D del tablero
 correr_extraccion.bat           atajo para Windows (doble clic)
 correr_estructuras.bat          idem, para las estructuras 3D

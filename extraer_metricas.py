@@ -2,8 +2,12 @@
 Extrae metricas por proteina de los proteomas de AlphaFold DB (.tar con .pdb.gz).
 
 Sin dependencias externas (solo libreria estandar de Python 3.8+).
-Uso:  python extraer_metricas.py [carpeta_con_los_tar]
+Uso:  python extraer_metricas.py [carpeta_con_los_tar] [--borrar-tar] [--rehacer]
 Por defecto usa la carpeta donde esta este script.
+  --borrar-tar : borra cada .tar despues de guardar sus metricas (ahorra espacio).
+  --rehacer    : vuelve a procesar aunque ya exista metricas_<ORGANISMO>.csv.
+Si ya existe el CSV de un organismo no se lo reprocesa; la tabla combinada se arma
+con todos los metricas_<ORGANISMO>.csv de la carpeta.
 
 Para cada proteina calcula (usando solo los carbonos alfa, CA):
   - n_res        : longitud (cantidad de residuos)
@@ -112,14 +116,29 @@ def procesar_tar(ruta, salida_csv):
 
 
 def main():
-    carpeta = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    borrar = "--borrar-tar" in sys.argv
+    rehacer = "--rehacer" in sys.argv
+    carpeta = args[0] if args else os.path.dirname(os.path.abspath(__file__))
     tars = sorted(f for f in os.listdir(carpeta) if TAR_RE.search(f))
     print(f"Carpeta: {carpeta}\nProteomas encontrados: {tars}", flush=True)
-    todas = []
     for t in tars:
         org = TAR_RE.search(t).group(3)
-        todas += procesar_tar(os.path.join(carpeta, t),
-                              os.path.join(carpeta, f"metricas_{org}.csv"))
+        salida = os.path.join(carpeta, f"metricas_{org}.csv")
+        if os.path.exists(salida) and not rehacer:
+            print(f"{org}: ya existe {os.path.basename(salida)}, no se vuelve a procesar (--rehacer para forzarlo)", flush=True)
+        else:
+            procesar_tar(os.path.join(carpeta, t), salida)
+        if borrar and os.path.exists(salida):
+            os.remove(os.path.join(carpeta, t))
+            print(f"{org}: se borro {t} (las metricas ya estan guardadas)", flush=True)
+    # La tabla combinada se arma con todos los metricas_<ORGANISMO>.csv que haya,
+    # asi no se pierden organismos cuyo .tar ya se borro.
+    todas = []
+    for f in sorted(os.listdir(carpeta)):
+        if re.fullmatch(r"metricas_[A-Z0-9]+\.csv", f):
+            with open(os.path.join(carpeta, f), newline="", encoding="utf-8") as fh:
+                todas += list(csv.DictReader(fh))
     ruta = os.path.join(carpeta, "metricas_proteomas.csv")
     with open(ruta, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
