@@ -42,3 +42,12 @@ def test_build_reproduce_el_tablero(tmp_path):
     subprocess.run([sys.executable, os.path.join(TAB, 'build.py')], check=True, cwd=RAIZ)
     for n, b in antes.items():
         assert open(os.path.join(TAB, n), 'rb').read() == b
+
+
+def test_version_de_github_pages_solo_tiene_el_estilo_intermedio(tmp_path):
+    salida = tmp_path / 'index.html'
+    subprocess.run([sys.executable, os.path.join(TAB, 'solo_intermedio.py'), os.path.join(TAB, 'index.html'), str(salida)],
+                   check=True, cwd=RAIZ)
+    h = salida.read_text(encoding='utf-8')
+    assert "s0='intermedio';" in h and "localStorage.getItem('af-style2')" not in h
+    assert 'hashchange' not in h and '.ctls{display:none}' in h

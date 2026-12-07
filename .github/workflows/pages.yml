@@ -24,7 +24,8 @@ jobs:
       - name: Publicar solo lo que necesita la página
         run: |
           mkdir _site
-          cp dashboard/index.html dashboard/data.json dashboard/structures.json \
+          python dashboard/solo_intermedio.py dashboard/index.html _site/index.html
+          cp dashboard/data.json dashboard/structures.json \
              dashboard/validacion.json dashboard/candidatas.json dashboard/go_enriquecimiento.json _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
