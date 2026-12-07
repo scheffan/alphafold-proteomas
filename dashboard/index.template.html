@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es" data-style="intermedio" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proteomas de AlphaFold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: dos estilos sobre el mismo contenido.
+   sobrio = figura de paper: fondo claro frio, serif en titulos, lineas finas, sin adornos.
+   llamativo = poster de datos: fondo tinta, tipografia grande, numero gigante, puntos con brillo aditivo.
+   Las bandas de confianza usan los colores convencionales de AlphaFold. Layout: una columna, tarjetas apiladas. */
+:root{
+  color-scheme: light;
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#1b1f24; --ink2:#5b6470; --grid:#e6e9ee; --axis:#b9c0ca;
+  --border:#dde1e7; --accent:#1757ac; --accent-ink:#ffffff; --chip-on:#eaf1fb;
+  --org-1:#257de0; --org-2:#f47230; --org-3:#00b894; --org-4:#f2a600;
+  --band-1:#ff7d45; --band-2:#ffdb13; --band-3:#65cbf3; --band-4:#0053d6;
+  --band-ink-1:#0b0b0b; --band-ink-2:#0b0b0b; --band-ink-3:#0b0b0b; --band-ink-4:#ffffff;
+  --tip-bg:#1b1f24; --tip-ink:#ffffff; --tip-ink2:#b9c0ca;
+  --radius:6px; --card-shadow:none; --gap:20px;
+  --font-display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body:"Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --h1-weight:700; --h2-weight:600; --h1-size:clamp(26px,4.2vw,38px);
+  --page-bg:var(--bg);
+}
+:root[data-style="llamativo"]{
+  color-scheme: dark;
+  --bg:#0a0f1e; --surface:#111a33; --ink:#eef2ff; --ink2:#9aa7c7; --grid:#1d2848; --axis:#3a4770;
+  --border:rgba(255,255,255,.09); --accent:#ff7d45; --accent-ink:#1a0f08; --chip-on:rgba(255,125,69,.14);
+  --org-1:#338ced; --org-2:#e76624; --org-3:#00a888; --org-4:#d28e05;
+  --tip-bg:#eef2ff; --tip-ink:#0a0f1e; --tip-ink2:#46537a;
+  --radius:22px; --card-shadow:0 18px 50px rgba(0,0,0,.35); --gap:24px;
+  --font-display:"Bricolage Grotesque", system-ui, sans-serif;
+  --font-body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --h1-weight:800; --h2-weight:800; --h1-size:clamp(30px,5.4vw,56px);
+  --page-bg:radial-gradient(900px 520px at 88% -8%, rgba(255,125,69,.20), transparent 60%),
+            radial-gradient(800px 560px at -6% 38%, rgba(51,140,237,.18), transparent 62%), var(--bg);
+}
+:root[data-style="sobrio"][data-mode="dark"]{
+  color-scheme: dark;
+  --bg:#0e131a; --surface:#161c25; --ink:#e9edf3; --ink2:#9ba6b5; --grid:#252d39; --axis:#465162;
+  --border:#283240; --accent:#6ea8f2; --accent-ink:#0a1220; --chip-on:rgba(110,168,242,.15);
+  --org-1:#338ced; --org-2:#e76624; --org-3:#00a888; --org-4:#d28e05;
+  --tip-bg:#e9edf3; --tip-ink:#0e131a; --tip-ink2:#46515f;
+}
+/* intermedio: siempre oscuro, estructura del sobrio con calidez y numero destacado del llamativo */
+:root[data-style="intermedio"]{
+  color-scheme: dark;
+  --bg:#0b1119; --surface:#131b27; --ink:#eaf0f8; --ink2:#9fb0c6; --grid:#212c3c; --axis:#43526a;
+  --border:#243246; --accent:#ff8a57; --accent-ink:#1a0f08; --chip-on:rgba(255,138,87,.13);
+  --org-1:#338ced; --org-2:#e76624; --org-3:#00a888; --org-4:#d28e05;
+  --tip-bg:#eaf0f8; --tip-ink:#0b1119; --tip-ink2:#46546b;
+  --radius:12px; --card-shadow:0 10px 30px rgba(0,0,0,.28); --gap:22px;
+  --font-display:"Bricolage Grotesque", system-ui, sans-serif;
+  --font-body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --h1-weight:700; --h2-weight:700; --h1-size:clamp(28px,4.6vw,44px);
+  --page-bg:radial-gradient(900px 480px at 90% -10%, rgba(255,138,87,.10), transparent 60%), var(--bg);
+}
+:root[data-style="intermedio"] a,:root[data-style="intermedio"] summary,:root[data-style="intermedio"] .v3b{color:#ffb08f}
+:root[data-style="intermedio"] .gloss summary{color:var(--ink)}
+:root[data-style="intermedio"] .hero-sobrio{display:none}
+:root[data-style="intermedio"] .hero-llam{display:block}
+:root[data-style="intermedio"] .big{font-size:clamp(64px,12vw,128px)}
+:root[data-style="intermedio"] #modeSeg{display:none}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page-bg);background-attachment:fixed;background-color:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
+a{color:var(--accent)}
+:root[data-style="llamativo"] a{color:#ffb08f}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0 6px}
+.src{font-size:13px;color:var(--ink2);letter-spacing:.01em}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:calc(var(--radius) + 2px);padding:3px;gap:2px;background:var(--surface)}
+:root[data-style="llamativo"] .seg{border-radius:999px}
+.seg button{font:inherit;font-size:14px;font-weight:600;color:var(--ink2);background:transparent;border:0;padding:6px 14px;border-radius:var(--radius);cursor:pointer}
+:root[data-style="llamativo"] .seg button{border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* hero */
+.hero{padding:34px 0 14px;max-width:880px}
+.hero h1{font-size:var(--h1-size);font-weight:var(--h1-weight);line-height:1.12;letter-spacing:-.01em}
+.lead{color:var(--ink2);font-size:18px;margin:14px 0 0;max-width:62ch}
+.hero-llam{display:none}
+:root[data-style="llamativo"] .hero-sobrio{display:none}
+:root[data-style="llamativo"] .hero-llam{display:block}
+.big{font-family:var(--font-display);font-weight:800;line-height:.9;letter-spacing:-.04em;font-size:clamp(84px,19vw,200px);background:linear-gradient(100deg,#ff7d45 0%,#ffdb13 85%);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 6px}
+.hero-llam .vs{display:inline-block;margin-top:16px;padding:6px 14px;border-radius:999px;border:1px solid var(--border);color:var(--ink2);font-size:15px;background:rgba(255,255,255,.04)}
+.hero-llam .vs b{color:var(--ink)}
+/* filtros */
+.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 var(--gap)}
+.filters .lbl{font-size:13px;color:var(--ink2);margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--border);padding:6px 12px;border-radius:var(--radius);cursor:pointer}
+:root[data-style="llamativo"] .chip{border-radius:999px}
+.chip i{font-style:italic}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed="false"]{color:var(--ink2);opacity:.6}
+.chip[aria-pressed="false"] .dot{background:transparent!important;box-shadow:inset 0 0 0 2px var(--axis)}
+.chip[aria-pressed="true"]{background:var(--chip-on)}
+/* tarjetas */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--card-shadow);min-width:0}
+.card h2{font-size:22px;font-weight:var(--h2-weight);line-height:1.2}
+:root[data-style="llamativo"] .card h2{font-size:26px;letter-spacing:-.01em}
+.desc{color:var(--ink2);font-size:15px;margin:6px 0 14px;max-width:70ch}
+.chart{width:100%;min-height:80px}
+.chart svg{display:block;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px}
+.legend .ln{width:22px;height:0;border-top:2px solid var(--ink);border-radius:0}
+.legend .ln.d{border-top-style:dashed;border-color:var(--ink2)}
+details{margin-top:12px;font-size:14px}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+:root[data-style="llamativo"] summary{color:#ffb08f}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-weight:600;color:var(--ink2);font-size:12.5px;position:sticky;top:0;background:var(--surface)}
+td.num,th.num{text-align:right}
+td.nm{white-space:normal;min-width:200px;font-size:13px;letter-spacing:.01em}
+tbody tr:hover td{background:var(--chip-on)}
+/* paneles de dispersion */
+.tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 12px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:18px}
+.panel{min-width:0;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);padding:12px 12px 6px;background:var(--bg)}
+:root[data-style="llamativo"] .panel{border-radius:16px;background:rgba(255,255,255,.02)}
+.pt{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.pt .dot{width:10px;height:10px;border-radius:50%}
+.pt em{font-weight:700}
+.pt small{font-weight:400;color:var(--ink2);font-size:12.5px}
+.pstat{font-size:12.5px;color:var(--ink2);margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.cwrap{position:relative;width:100%;height:290px}
+.cwrap canvas{position:absolute;left:0;top:0}
+/* tabla de proteinas */
+.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.ctl input[type=search],.ctl select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;min-width:0}
+:root[data-style="llamativo"] .ctl input[type=search],:root[data-style="llamativo"] .ctl select{border-radius:999px;padding:8px 14px}
+.ctl input[type=search]{flex:1 1 220px}
+.why{margin:0 0 14px;font-size:14.5px}
+.why p{margin:8px 0;max-width:80ch;color:var(--ink)}
+.why .small{font-size:13px;color:var(--ink2)}
+.ctl select#fnSel{flex:0 0 auto}
+.ck{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--ink2);cursor:pointer}
+.ck input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.cnt{font-size:13px;color:var(--ink2)}
+.more{font:inherit;font-weight:600;font-size:14px;margin-top:12px;padding:8px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--ink);cursor:pointer}
+:root[data-style="llamativo"] .more{border-radius:999px}
+.more:hover{border-color:var(--accent)}
+/* palabras simples */
+.take{margin:14px 0 0;padding:2px 0 2px 12px;border-left:3px solid var(--accent);font-size:14.5px;color:var(--ink);max-width:78ch}
+.take b{font-weight:700}
+.tech{display:block;margin-top:4px;font-size:13px;color:var(--ink2)}
+.gloss{margin-bottom:var(--gap)}
+.gloss summary{font-size:17px;font-family:var(--font-display);font-weight:var(--h2-weight);color:var(--ink)}
+:root[data-style="llamativo"] .gloss summary{color:var(--ink)}
+.gloss .notes{margin-top:14px}
+.ctls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+:root[data-style="llamativo"] #modeSeg{display:none}
+/* 3D */
+.legend i.rg{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);background:transparent}
+.v3{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:18px;align-items:start}
+.v3wrap{position:relative;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);background:var(--bg);overflow:hidden}
+:root[data-style="llamativo"] .v3wrap{border-radius:16px;background:rgba(255,255,255,.02)}
+#cv3d{display:block;width:100%;height:440px;cursor:grab;touch-action:none}
+#cv3d:active{cursor:grabbing}
+.v3hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--ink2);pointer-events:none}
+.v3side h3{font-size:19px;line-height:1.2;font-weight:var(--h2-weight);overflow-wrap:anywhere}
+.v3meta{font-size:13.5px;color:var(--ink2);margin:6px 0 10px}
+.v3bar{display:flex;height:14px;border-radius:4px;overflow:hidden;gap:2px;margin:4px 0 6px}
+.v3bar span{display:block;height:100%}
+.v3nums{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2);margin-bottom:10px;font-variant-numeric:tabular-nums}
+.v3nums b{color:var(--ink)}
+.v3side p{margin:8px 0;font-size:14.5px;color:var(--ink)}
+.v3side .small{font-size:12.5px;color:var(--ink2)}
+.legend i.grad{display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(220,75%,60%),hsl(120,75%,60%),hsl(20,75%,60%))}
+.v3b{font:inherit;font-size:12.5px;font-weight:600;padding:2px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--accent);cursor:pointer}
+:root[data-style="llamativo"] .v3b{border-radius:999px;color:#ffb08f}
+.v3b:hover{border-color:var(--accent)}
+.v3tools{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.v3tools select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;min-width:0;max-width:100%}
+:root[data-style="llamativo"] .v3tools select{border-radius:999px;padding:8px 14px}
+.v3tools .seg button[aria-pressed="false"]{background:transparent}
+@media (max-width:820px){.v3{grid-template-columns:minmax(0,1fr)}#cv3d{height:360px}}
+/* validacion y candidatas */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:6px 0 14px}
+.vcard{border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);padding:12px 14px;background:var(--bg)}
+.vcard .k{font-size:12.5px;color:var(--ink2)}
+.vcard .v{font-family:var(--font-display);font-size:30px;font-weight:var(--h2-weight);line-height:1.1;margin:2px 0}
+.vcard .s{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.vcard .o{display:flex;align-items:center;gap:6px;font-size:13.5px;font-style:italic;margin-bottom:2px}
+.vcard .o .dot{width:9px;height:9px;border-radius:50%}
+.vsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.vsplit{grid-template-columns:minmax(0,1fr)}}
+.limits{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2)}
+.limits li{margin:3px 0}
+.cwrap2{position:relative;width:100%;height:300px}
+.cwrap2 svg{display:block;width:100%;height:100%}
+/* notas */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:0;padding:0;list-style:none}
+.notes li{font-size:14.5px;color:var(--ink2)}
+.notes b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.foot{font-size:13px;color:var(--ink2);margin-top:22px;max-width:90ch}
+.empty{padding:28px 0;color:var(--ink2);font-size:14px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--tip-bg);color:var(--tip-ink);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.35;max-width:260px;opacity:0;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+#tip b{display:block;font-size:13px;margin-bottom:2px;word-break:break-word}
+#tip .r{display:flex;justify-content:space-between;gap:14px;color:var(--tip-ink2)}
+#tip .r strong{color:var(--tip-ink);font-weight:700}
+@media (max-width:520px){.card{padding:16px}.lead{font-size:16.5px}}
+@media (prefers-reduced-motion:no-preference){.chip,.seg button,.more{transition:background .15s,opacity .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="src">AlphaFold DB · modelo v6 · descarga del 30-nov-2026</div>
+    <div class="ctls">
+      <div class="seg" id="modeSeg" role="group" aria-label="Fondo">
+        <button type="button" id="md-dark" aria-pressed="true">Oscuro</button>
+        <button type="button" id="md-light" aria-pressed="false">Claro</button>
+      </div>
+      <div class="seg" role="group" aria-label="Estilo visual">
+        <button type="button" id="st-sobrio" aria-pressed="true">Sobrio</button>
+        <button type="button" id="st-intermedio" aria-pressed="false">Intermedio</button>
+        <button type="button" id="st-llamativo" aria-pressed="false">Llamativo</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero hero-sobrio">
+    <h1>Desorden y tamaño en cuatro proteomas de AlphaFold</h1>
+    <p class="lead">Las proteínas son cadenas que se doblan hasta formar figuras en 3D. AlphaFold predice esas figuras y dice cuán seguro está de cada tramo. Acá comparamos 17.366 proteínas de una arquea, una bacteria, una levadura y el parásito de la malaria: ¿cuánto “hilo suelto” tiene cada una?</p>
+  </header>
+  <header class="hero hero-llam">
+    <div class="big" id="bigNum">47%</div>
+    <h1>de las proteínas del parásito de la malaria tienen al menos 30% de sus residuos con confianza muy baja</h1>
+    <p class="lead">Es una señal de desorden: zonas sin forma fija. Aparece muy poco en bacterias y arqueas. Explorá las 17.366 proteínas de cuatro organismos.</p>
+    <span class="vs">En <i>E. coli</i>: <b id="bigEcoli">1,2%</b></span>
+  </header>
+
+  <details class="card gloss" open>
+    <summary>Cinco ideas para entender el tablero</summary>
+    <ul class="notes">
+      <li><b>Proteína</b>Una cadena de piezas llamadas aminoácidos (o residuos). Se dobla sola hasta formar una figura en 3D, y esa figura define lo que hace.</li>
+      <li><b>AlphaFold</b>Un programa de inteligencia artificial que predice esa figura a partir de la lista de aminoácidos. Su creación fue parte del Nobel de Química 2024.</li>
+      <li><b>Confianza (pLDDT)</b>Un número de 0 a 100 que AlphaFold da a cada aminoácido: cuánto confía en dónde lo ubicó. Más de 90 es muy seguro; menos de 50, no sabe cómo se acomoda.</li>
+      <li><b>Hilo suelto (desorden)</b>Tramos sin forma fija, flexibles como un hilo. Son normales, sobre todo en organismos más complejos. Acá los estimamos con la confianza baja, por eso es una señal y no una medición.</li>
+      <li><b>Radio de giro (Rg)</b>Cuán grande es una proteína: la distancia promedio de sus piezas al centro. Se mide en ångström (1 Å = 0,1 nanómetro).</li>
+    </ul>
+  </details>
+
+  <div class="filters" id="filters" role="group" aria-label="Organismos"><span class="lbl">Organismos</span></div>
+
+  <div class="grid2">
+    <section class="card" aria-labelledby="h-bars">
+      <h2 id="h-bars">Proteínas con mucho desorden</h2>
+      <p class="desc">Cuántas proteínas de cada organismo tienen mucho “hilo suelto”: al menos 3 de cada 10 tramos con confianza muy baja. La línea fina es el margen de error.<span class="tech">Técnico: pLDDT &lt; 50 en al menos 30% de los residuos; la línea es el intervalo de confianza del 95%.</span></p>
+      <div class="chart" id="chartBars"></div>
+      <p class="take" id="takeBars"></p>
+    </section>
+    <section class="card" aria-labelledby="h-bands">
+      <h2 id="h-bands">Cómo se reparte la confianza</h2>
+      <p class="desc">En promedio, qué parte de cada proteína cae en cada nivel de confianza de AlphaFold: del azul (muy seguro) al naranja (no sabe cómo se acomoda).<span class="tech">Técnico: promedio por proteína del porcentaje de residuos en cada banda de pLDDT.</span></p>
+      <div class="legend" id="legendBands"></div>
+      <div class="chart" id="chartBands"></div>
+      <p class="take" id="takeBands"></p>
+    </section>
+  </div>
+  <details class="card" style="margin-bottom:var(--gap)">
+    <summary>Ver los datos de estos dos gráficos como tabla</summary>
+    <div class="tw" id="summaryTable"></div>
+  </details>
+
+  <section class="card" aria-labelledby="h-sc" style="margin-bottom:var(--gap)">
+    <h2 id="h-sc">Cada punto es una proteína</h2>
+    <p class="desc" id="scDesc"></p>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Vista del gráfico">
+        <button type="button" id="v-disorder" aria-pressed="true">Longitud y desorden</button>
+        <button type="button" id="v-rg" aria-pressed="false">Longitud y tamaño</button>
+      </div>
+      <div class="legend" id="legendSc" style="margin:0"></div>
+    </div>
+    <div class="panels" id="panels"></div>
+    <p class="take" id="takeSc"></p>
+  </section>
+
+  <section class="card" id="sec3d" aria-labelledby="h-3d" style="margin-bottom:var(--gap)">
+    <h2 id="h-3d">Mirá una proteína en 3D</h2>
+    <p class="desc" id="d3">Cada modelo está armado con las posiciones reales que predice AlphaFold, un punto por aminoácido. Arrastrá para girarla; con la rueda o pellizcando acercás o alejás.</p>
+    <div class="v3tools">
+      <select id="sel3d" aria-label="Elegir proteína"></select>
+      <div class="seg" role="group" aria-label="Colorear por">
+        <button type="button" id="c-conf" aria-pressed="true">Por confianza</button>
+        <button type="button" id="c-pos" aria-pressed="false">Por recorrido</button>
+      </div>
+      <button type="button" class="more" id="b-auto" style="margin:0" aria-pressed="true">Girar sola</button>
+      <button type="button" class="more" id="b-rand" style="margin:0">Otra al azar</button>
+      <button type="button" class="more" id="b-reset" style="margin:0">Reencuadrar</button>
+    </div>
+    <div class="v3">
+      <div>
+        <div class="v3wrap"><canvas id="cv3d" tabindex="0" role="img" aria-label="Modelo 3D de la proteína. Flechas para girar, más y menos para acercar."></canvas><span class="v3hint">Arrastrá · rueda para zoom</span></div>
+        <div class="legend" id="legend3d" style="margin:10px 0 0"></div>
+      </div>
+      <div class="v3side" id="info3d"></div>
+    </div>
+    <p class="foot" id="foot3d"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-tb" style="margin-bottom:var(--gap)">
+    <h2 id="h-tb">Explorá las proteínas</h2>
+    <p class="desc">Buscá por nombre o por código UniProt. Las que tienen botón “3D” se ven acá mismo, más arriba; el código abre la ficha completa en AlphaFold DB.</p>
+    <details class="why">
+      <summary>¿Qué significa “uncharacterized protein”?</summary>
+      <p><b>Es un nombre de UniProt, no de AlphaFold.</b> Significa que nadie demostró en el laboratorio qué hace esa proteína. No quiere decir que sea inútil ni que no exista: casi siempre es una proteína real, a veces muy conservada entre especies.</p>
+      <p><b>Cómo se llega a ese estado.</b> Los genes se detectan leyendo el genoma con programas que buscan secuencias con pinta de gen. La función se asigna después, por homología: si la secuencia se parece a la de una proteína ya estudiada, se le copia el nombre. Si no hay un parecido útil, queda sin nombre.</p>
+      <p><b>Por qué hay tantas.</b> Estudiar una proteína en el laboratorio es lento y caro, y la ciencia se concentra en organismos modelo y en lo que importa para la salud. Un organismo de ambientes extremos como <i>M. jannaschii</i> (arquea que vive sin oxígeno y a unos 85 °C) es difícil de cultivar y poco estudiado, y por eso casi la mitad de sus proteínas no tiene nombre.</p>
+      <p class="small">Hipótesis, no comprobada con estos datos: en el parásito, las “uncharacterized” tienen más desorden (mediana 49% contra 24%), quizá porque las proteínas con zonas flexibles son más difíciles de estudiar. Además, la forma 3D que predice AlphaFold ayuda a formular ideas sobre la función, pero no la demuestra.</p>
+    </details>
+    <div class="ctl">
+      <input type="search" id="q" placeholder="Buscar, por ejemplo: kinase, ribosomal o P0AA25" aria-label="Buscar proteína">
+      <select id="sortBy" aria-label="Ordenar por">
+        <option value="d">Mayor % de desorden</option>
+        <option value="n">Mayor longitud</option>
+        <option value="p">Menor confianza media</option>
+        <option value="r">Mayor radio de giro</option>
+      </select>
+      <select id="fnSel" aria-label="Filtrar por función conocida">
+        <option value="all">Todas las proteínas</option>
+        <option value="hide">Ocultar “uncharacterized”</option>
+        <option value="only">Solo “uncharacterized”</option>
+      </select>
+      <label class="ck"><input type="checkbox" id="only3d"> Solo con modelo 3D</label>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="tw">
+      <table>
+        <caption style="position:absolute;left:-9999px">Proteínas de los proteomas seleccionados</caption>
+        <thead><tr><th>UniProt</th><th>Proteína</th><th>Organismo</th><th class="num">Longitud</th><th class="num">pLDDT medio</th><th class="num">% desordenado</th><th class="num">Rg (Å)</th><th>3D</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <button type="button" class="more" id="more">Mostrar 25 más</button>
+  </section>
+
+  <section class="card" id="secVal" aria-labelledby="h-val" style="margin-bottom:var(--gap)" hidden>
+    <h2 id="h-val">¿Y esto es cierto? Chequeo contra estructuras medidas</h2>
+    <p class="desc" id="valDesc"></p>
+    <div class="vsplit">
+      <div>
+        <h3 style="font-size:16px;margin:4px 0 6px">1. Los tramos “sueltos” de AlphaFold, ¿son los que el experimento no vio?</h3>
+        <div class="vgrid" id="valDis"></div>
+        <p class="take" id="valDisTake"></p>
+      </div>
+      <div>
+        <h3 style="font-size:16px;margin:4px 0 6px">2. ¿El tamaño predicho coincide con el medido?</h3>
+        <div class="legend" id="valRgLeg"></div>
+        <div class="cwrap2" id="valRg"></div>
+        <p class="take" id="valRgTake"></p>
+      </div>
+    </div>
+    <ul class="limits" id="valLimits"></ul>
+  </section>
+
+  <section class="card" id="secGO" aria-labelledby="h-go" style="margin-bottom:var(--gap)" hidden>
+    <h2 id="h-go">¿Qué hacen las proteínas muy desordenadas?</h2>
+    <p class="desc" id="goDesc"></p>
+    <div class="ctl"><select id="goOrg" aria-label="Organismo para el análisis de funciones"></select><span class="cnt" id="goCnt"></span></div>
+    <div class="tw"><table>
+      <caption style="position:absolute;left:-9999px">Funciones (términos GO) más frecuentes entre las proteínas muy desordenadas</caption>
+      <thead><tr><th>Función o lugar (GO)</th><th class="num">Entre las muy desordenadas</th><th class="num">En el resto</th><th class="num">Veces más frecuente</th><th class="num">q</th></tr></thead>
+      <tbody id="goBody"></tbody></table></div>
+    <p class="take" id="goTake"></p>
+    <ul class="limits" id="goLimits"></ul>
+  </section>
+
+  <section class="card" id="secCand" aria-labelledby="h-cand" style="margin-bottom:var(--gap)" hidden>
+    <h2 id="h-cand">Candidatas: proteínas sin nombre, pero con estructura muy segura</h2>
+    <p class="desc" id="candDesc"></p>
+    <div class="ctl"><select id="candOrg" aria-label="Organismo de las candidatas"></select><span class="cnt" id="candCnt"></span></div>
+    <div class="tw"><table>
+      <caption style="position:absolute;left:-9999px">Proteínas uncharacterized de alta confianza y forma compacta</caption>
+      <thead><tr><th>UniProt</th><th>Proteína</th><th>Organismo</th><th class="num">Longitud</th><th class="num">pLDDT medio</th><th class="num">Rg / esperado</th><th>PDB</th><th>Pista de función (InterPro)</th><th>3D</th></tr></thead>
+      <tbody id="candBody"></tbody></table></div>
+    <p class="foot" id="candFoot"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-nt">
+    <h2 id="h-nt">Cómo leer este tablero</h2>
+    <ul class="notes" style="margin-top:14px">
+      <li><b>Son modelos, no mediciones.</b>Las estructuras las predice AlphaFold. Un pLDDT bajo se asocia a desorden, pero no lo mide.</li>
+      <li><b>Cuatro organismos.</b>Dos procariotas y dos eucariotas. Las comparaciones describen estos proteomas y no sostienen leyes generales.</li>
+      <li><b>Desorden.</b>Aquí, un residuo es desordenado si su pLDDT es menor a 50. Una proteína es muy desordenada si lo son al menos 30% de sus residuos.</li>
+      <li><b>El 3D es un dibujo simple.</b>Se muestra solo el esqueleto (un punto por aminoácido). Los tramos en espiral o en lámina se engrosan con una regla geométrica aproximada, no con la anotación oficial.</li>
+      <li><b>Tamaño.</b>El radio de giro se calcula con los carbonos alfa. El ajuste de la vista de tamaño usa proteínas de 50 residuos o más y pLDDT medio mayor a 70.</li>
+    </ul>
+    <p class="foot">Datos: AlphaFold Protein Structure Database (EMBL-EBI y Google DeepMind), modelo v6, licencia CC-BY-4.0. Citas: Jumper et al. (2021), <i>Nature</i> 596, 583–589; Fleming et al. (2025), <i>Journal of Molecular Biology</i>. Los intervalos y tests están en el README del repositorio.</p>
+  </section>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+'use strict';
+var STATS = /*STATS*/null;
+var ORGS=['METJA','ECOLI','YEAST','PLAF7'];
+var NAME={METJA:'M. jannaschii',ECOLI:'E. coli',YEAST:'S. cerevisiae',PLAF7:'P. falciparum'};
+var GROUP={METJA:'Arquea',ECOLI:'Bacteria',YEAST:'Levadura',PLAF7:'Protista parásito'};
+var BANDS=[{k:'d',n:'Muy baja (< 50)'},{k:'b2',n:'Baja (50–70)'},{k:'b3',n:'Confiable (70–90)'},{k:'b4',n:'Muy alta (> 90)'}];
+var SVGNS='http://www.w3.org/2000/svg';
+var nfs={};
+function fmt(x,d){d=d||0;if(!nfs[d])nfs[d]=new Intl.NumberFormat('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});return nfs[d].format(x);}
+function $(id){return document.getElementById(id);}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function sv(tag,attrs,parent){var e=document.createElementNS(SVGNS,tag);for(var k in attrs){if(k==='text')e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}if(parent)parent.appendChild(e);return e;}
+function mk(tag,cls,text,parent){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function orgVar(o){return 'var(--org-'+(ORGS.indexOf(o)+1)+')';}
+
+var DATA=[],BY={},DOM={},MB={};
+var active=new Set(ORGS);
+var view='disorder';
+var panels=[];
+var ST=null,GAL=new Set(),UM={},S3=null,mode='dark';
+
+/* ---- tooltip ---- */
+var tip=$('tip');
+function showTip(ev,t){
+  tip.textContent='';
+  mk('b',null,t.title,tip);
+  t.rows.forEach(function(r){var d=mk('div','r',null,tip);mk('span',null,r[0],d);mk('strong',null,r[1],d);});
+  tip.style.opacity='1';
+  var w=tip.offsetWidth,h=tip.offsetHeight,x=ev.clientX+14,y=ev.clientY+14;
+  if(x+w>window.innerWidth-8)x=ev.clientX-w-14;
+  if(y+h>window.innerHeight-8)y=ev.clientY-h-14;
+  tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';
+}
+function hideTip(){tip.style.opacity='0';}
+
+/* ---- barras: proteinas muy desordenadas ---- */
+function barTip(o){var s=STATS[o];return{title:NAME[o]+' · '+GROUP[o],rows:[
+  ['Proteínas muy desordenadas',fmt(s.prop*100,1)+'%'],
+  ['IC 95%',fmt(s.prop_ic[0]*100,1)+'% a '+fmt(s.prop_ic[1]*100,1)+'%'],
+  ['Proteínas analizadas',fmt(s.n,0)],
+  ['% desordenado, mediana',fmt(s.mediana,2)],
+  ['% desordenado, media',fmt(s.media,2)]]};}
+function drawBars(){
+  var box=$('chartBars');box.textContent='';
+  var orgs=ORGS.filter(function(o){return active.has(o);});
+  if(!orgs.length){mk('div','empty','Elegí al menos un organismo.',box);return;}
+  var W=Math.max(box.clientWidth,280),narrow=W<520,rowH=48,mt=6,mb=28,ml=narrow?96:156,mr=58,maxV=55,H=mt+orgs.length*rowH+mb;
+  var svg=sv('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Porcentaje de proteínas con al menos 30% de residuos de confianza muy baja, por organismo'},box);
+  function x(v){return ml+(W-ml-mr)*v/maxV;}
+  for(var t=0;t<=50;t+=10){
+    sv('line',{x1:x(t),x2:x(t),y1:mt,y2:H-mb,style:'stroke:var(--grid);stroke-width:1'},svg);
+    sv('text',{x:x(t),y:H-mb+17,'text-anchor':'middle',style:'fill:var(--ink2);font-size:11px',text:t+'%'},svg);
+  }
+  sv('line',{x1:ml,x2:ml,y1:mt,y2:H-mb,style:'stroke:var(--axis);stroke-width:1'},svg);
+  orgs.forEach(function(o,i){
+    var s=STATS[o],y=mt+i*rowH,v=s.prop*100,lo=s.prop_ic[0]*100,hi=s.prop_ic[1]*100;
+    sv('text',{x:ml-10,y:y+24,'text-anchor':'end',style:'fill:var(--ink);font-size:13.5px;font-style:italic',text:NAME[o]},svg);
+    if(!narrow)sv('text',{x:ml-10,y:y+40,'text-anchor':'end',style:'fill:var(--ink2);font-size:11.5px',text:GROUP[o]},svg);
+    var bx=x(v),by=y+9,bh=24,r=Math.min(4,bx-ml);
+    sv('path',{d:'M'+ml+','+by+'H'+(bx-r)+'Q'+bx+','+by+' '+bx+','+(by+r)+'V'+(by+bh-r)+'Q'+bx+','+(by+bh)+' '+(bx-r)+','+(by+bh)+'H'+ml+'Z',style:'fill:'+orgVar(o)},svg);
+    var wy=by+bh/2;
+    sv('line',{x1:x(lo),x2:x(hi),y1:wy,y2:wy,style:'stroke:var(--ink);stroke-width:1.5'},svg);
+    [lo,hi].forEach(function(c){sv('line',{x1:x(c),x2:x(c),y1:wy-5,y2:wy+5,style:'stroke:var(--ink);stroke-width:1.5'},svg);});
+    sv('text',{x:x(hi)+8,y:wy+4.5,style:'fill:var(--ink);font-size:13.5px;font-weight:700',text:fmt(v,1)+'%'},svg);
+    var hit=sv('rect',{x:0,y:y,width:W,height:rowH,style:'fill:transparent'},svg);
+    hit.addEventListener('pointermove',function(e){showTip(e,barTip(o));});
+    hit.addEventListener('pointerleave',hideTip);
+  });
+}
+
+/* ---- barras apiladas: bandas de pLDDT ---- */
+function drawBands(){
+  var box=$('chartBands');box.textContent='';
+  var orgs=ORGS.filter(function(o){return active.has(o);});
+  if(!orgs.length){mk('div','empty','Elegí al menos un organismo.',box);return;}
+  var W=Math.max(box.clientWidth,280),narrow=W<520,rowH=44,mt=4,mb=28,ml=narrow?96:156,mr=8,H=mt+orgs.length*rowH+mb;
+  var svg=sv('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Reparto de residuos por banda de confianza, por organismo'},box);
+  function x(v){return ml+(W-ml-mr)*v/100;}
+  [0,25,50,75,100].forEach(function(t){
+    sv('text',{x:x(t),y:H-mb+17,'text-anchor':t===0?'start':(t===100?'end':'middle'),style:'fill:var(--ink2);font-size:11px',text:t+'%'},svg);
+  });
+  orgs.forEach(function(o,i){
+    var y=mt+i*rowH,acc=0;
+    sv('text',{x:ml-10,y:y+25,'text-anchor':'end',style:'fill:var(--ink);font-size:13.5px;font-style:italic',text:NAME[o]},svg);
+    BANDS.forEach(function(b,k){
+      var v=MB[o][b.k],x0=x(acc),x1=x(acc+v);acc+=v;
+      var rc=sv('rect',{x:x0,y:y+6,width:Math.max(0,x1-x0),height:28,style:'fill:var(--band-'+(k+1)+');stroke:var(--surface);stroke-width:2'},svg);
+      if(x1-x0>=34)sv('text',{x:(x0+x1)/2,y:y+24.5,'text-anchor':'middle',style:'fill:var(--band-ink-'+(k+1)+');font-size:12px;font-weight:700;pointer-events:none',text:fmt(v,0)+'%'},svg);
+      rc.addEventListener('pointermove',function(e){showTip(e,{title:NAME[o]+' · '+b.n,rows:[['Promedio por proteína',fmt(v,1)+'% de los residuos']]});});
+      rc.addEventListener('pointerleave',hideTip);
+    });
+  });
+}
+function buildLegend(){
+  var lg=$('legendBands');lg.textContent='';
+  BANDS.forEach(function(b,k){var s=mk('span',null,null,lg);var i=mk('i',null,null,s);i.style.background='var(--band-'+(k+1)+')';s.appendChild(document.createTextNode(b.n));});
+}
+
+/* ---- tabla resumen ---- */
+function buildSummary(){
+  var box=$('summaryTable');box.textContent='';
+  var t=mk('table',null,null,box),hd=mk('thead',null,null,t).appendChild(mk('tr'));
+  ['Organismo','Proteínas','% desord., mediana [IC 95%]','% desord., media [IC 95%]','Muy desordenadas [IC 95%]','< 50','50–70','70–90','> 90'].forEach(function(h,i){mk('th',i?'num':'',h,hd);});
+  var tb=mk('tbody',null,null,t);
+  ORGS.filter(function(o){return active.has(o);}).forEach(function(o){
+    var s=STATS[o],tr=mk('tr',null,null,tb);
+    mk('td',null,NAME[o],tr).style.fontStyle='italic';
+    [fmt(s.n,0),fmt(s.mediana,2)+' ['+fmt(s.mediana_ic[0],2)+'; '+fmt(s.mediana_ic[1],2)+']',fmt(s.media,2)+' ['+fmt(s.media_ic[0],2)+'; '+fmt(s.media_ic[1],2)+']',fmt(s.prop*100,1)+'% ['+fmt(s.prop_ic[0]*100,1)+'; '+fmt(s.prop_ic[1]*100,1)+']',fmt(MB[o].d,1)+'%',fmt(MB[o].b2,1)+'%',fmt(MB[o].b3,1)+'%',fmt(MB[o].b4,1)+'%'].forEach(function(v){mk('td','num',v,tr);});
+  });
+}
+
+/* ---- dispersion por organismo ---- */
+function median(a){var b=a.slice().sort(function(x,y){return x-y;}),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2;}
+var PM={l:48,r:12,t:8,b:40};
+function pointTip(r){var rows=[['UniProt',r.u],['Organismo',NAME[r.o]],['Longitud',fmt(r.n,0)+' residuos'],['% desordenado',fmt(r.d,1)+'%'],['pLDDT medio',fmt(r.p,1)],['Radio de giro',fmt(r.r,1)+' Å']];if(GAL.has(r.u))rows.push(['Modelo 3D','clic para verlo']);return{title:r.nm,rows:rows};}
+function buildPanels(){
+  var box=$('panels');box.textContent='';panels=[];
+  var rg=view==='rg';
+  ORGS.filter(function(o){return active.has(o);}).forEach(function(o){
+    var s=STATS[o],p=mk('div','panel',null,box);
+    var t=mk('div','pt',null,p);var dot=mk('span','dot',null,t);dot.style.background=orgVar(o);
+    mk('em',null,NAME[o],t);mk('small',null,GROUP[o]+' · '+fmt(s.n,0)+' proteínas',t);
+    var st=rg?('Pendiente b = '+fmt(s.ts.b,3)+' ['+fmt(s.ts.ic[0],3)+'; '+fmt(s.ts.ic[1],3)+'] (Theil-Sen, '+fmt(s.ts.nprot,0)+' proteínas)')
+             :('ρ de Spearman longitud-desorden = '+fmt(s.rho_d.rho,2)+' ['+fmt(s.rho_d.ic[0],2)+'; '+fmt(s.rho_d.ic[1],2)+']');
+    mk('div','pstat',st,p);
+    var wrap=mk('div','cwrap',null,p);
+    var base=mk('canvas',null,null,wrap);base.setAttribute('role','img');
+    base.setAttribute('aria-label',NAME[o]+(rg?': radio de giro contra longitud':': porcentaje de desorden contra longitud'));
+    var over=mk('canvas',null,null,wrap);
+    var P={o:o,wrap:wrap,base:base,over:over,pts:[],dpr:1};panels.push(P);
+    over.addEventListener('pointermove',function(e){hoverPanel(P,e);});
+    over.addEventListener('pointerleave',function(){clearOver(P);hideTip();});
+    over.addEventListener('click',function(e){var b=nearest(P,e);if(b&&GAL.has(b.r.u))show3d(b.r.u,true);});
+  });
+  panels.forEach(drawPanel);
+}
+function drawPanel(P){
+  var o=P.o,rg=view==='rg',W=P.wrap.clientWidth,H=290,dpr=window.devicePixelRatio||1;P.dpr=dpr;
+  [P.base,P.over].forEach(function(c){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.style.width=W+'px';c.style.height=H+'px';});
+  var g=P.base.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  var ink2=css('--ink2'),grid=css('--grid'),axis=css('--axis'),inkc=css('--ink'),col=css('--org-'+(ORGS.indexOf(o)+1));
+  var glow=document.documentElement.getAttribute('data-style')==='llamativo';
+  var pw=W-PM.l-PM.r,ph=H-PM.t-PM.b;
+  var xlo=Math.log10(DOM.nMin)-0.03,xhi=Math.log10(DOM.nMax)+0.03;
+  var ylo=rg?Math.log10(DOM.rMin)-0.03:0,yhi=rg?Math.log10(DOM.rMax)+0.03:100;
+  function X(n){return PM.l+(Math.log10(n)-xlo)/(xhi-xlo)*pw;}
+  function Y(v){var yy=rg?Math.log10(v):v;return PM.t+ph-(yy-ylo)/(yhi-ylo)*ph;}
+  g.font='11px '+css('--font-body');g.textBaseline='middle';
+  var xt=[10,30,100,300,1000,3000].filter(function(t){return Math.log10(t)>xlo&&Math.log10(t)<xhi;});
+  var yt=rg?[5,10,20,50,100,200].filter(function(t){return Math.log10(t)>ylo&&Math.log10(t)<yhi;}):[0,25,50,75,100];
+  g.lineWidth=1;
+  yt.forEach(function(t){var y=Y(t);g.strokeStyle=grid;g.beginPath();g.moveTo(PM.l,y);g.lineTo(W-PM.r,y);g.stroke();g.fillStyle=ink2;g.textAlign='right';g.fillText(rg?String(t):t+'%',PM.l-7,y);});
+  xt.forEach(function(t){var x=X(t);g.strokeStyle=grid;g.beginPath();g.moveTo(x,PM.t);g.lineTo(x,PM.t+ph);g.stroke();g.fillStyle=ink2;g.textAlign='center';g.fillText(fmt(t,0),x,PM.t+ph+13);});
+  g.strokeStyle=axis;g.beginPath();g.moveTo(PM.l,PM.t);g.lineTo(PM.l,PM.t+ph);g.lineTo(W-PM.r,PM.t+ph);g.stroke();
+  g.fillStyle=ink2;g.textAlign='center';g.fillText('Longitud (residuos, escala log)',PM.l+pw/2,H-8);
+  g.save();g.translate(11,PM.t+ph/2);g.rotate(-Math.PI/2);g.fillText(rg?'Radio de giro (Å, escala log)':'% de residuos con pLDDT < 50',0,0);g.restore();
+  var recs=BY[o],hi=[];
+  P.pts=new Array(recs.length);
+  recs.forEach(function(r,i){var yv=rg?r.r:r.d;P.pts[i]={x:X(r.n),y:Y(yv),r:r};if(rg&&r.p>70&&r.n>=50)hi.push(r);});
+  if(glow)g.globalCompositeOperation='lighter';
+  g.fillStyle=col;
+  function dots(list,alpha){g.globalAlpha=alpha;list.forEach(function(q){g.beginPath();g.arc(q.x,q.y,1.8,0,6.2832);g.fill();});}
+  if(rg){var lo=[],hh=[];P.pts.forEach(function(q){(q.r.p>70&&q.r.n>=50?hh:lo).push(q);});dots(lo,glow?0.10:0.12);dots(hh,glow?0.42:0.34);}
+  else dots(P.pts,glow?0.40:0.30);
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  if(GAL.size){g.strokeStyle=inkc;g.lineWidth=1.2;g.globalAlpha=0.85;P.pts.forEach(function(q){if(GAL.has(q.r.u)){g.beginPath();g.arc(q.x,q.y,3.6,0,6.2832);g.stroke();}});g.globalAlpha=1;}
+  if(rg&&hi.length){
+    var s=STATS[o],lx=hi.map(function(r){return Math.log10(r.n);}),ly=hi.map(function(r){return Math.log10(r.r);});
+    var xs=Math.min.apply(null,hi.map(function(r){return r.n;})),xe=Math.max.apply(null,hi.map(function(r){return r.n;}));
+    function line(b,dash,color,w){
+      var a=median(ly.map(function(v,i){return v-b*lx[i];}));
+      g.setLineDash(dash);g.strokeStyle=color;g.lineWidth=w;g.beginPath();
+      var y0=PM.t+ph-((a+b*Math.log10(xs))-ylo)/(yhi-ylo)*ph,y1=PM.t+ph-((a+b*Math.log10(xe))-ylo)/(yhi-ylo)*ph;
+      g.moveTo(X(xs),y0);g.lineTo(X(xe),y1);g.stroke();g.setLineDash([]);
+    }
+    line(1/3,[5,4],ink2,1.5);
+    line(s.ts.b,[],inkc,2);
+  }
+}
+function clearOver(P){var og=P.over.getContext('2d');og.setTransform(1,0,0,1,0,0);og.clearRect(0,0,P.over.width,P.over.height);}
+function nearest(P,e){
+  var rc=P.over.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top,best=null,bd=15*15,bg=null,gd=10*10;
+  for(var i=0;i<P.pts.length;i++){var q=P.pts[i],dx=q.x-mx,dy=q.y-my,dd=dx*dx+dy*dy;
+    if(dd<bd){bd=dd;best=q;}
+    if(dd<gd&&GAL.has(q.r.u)){gd=dd;bg=q;}}
+  return bg||best;
+}
+function hoverPanel(P,e){
+  var best=nearest(P,e);
+  clearOver(P);
+  if(!best){hideTip();P.over.style.cursor='';return;}
+  var og=P.over.getContext('2d');og.setTransform(P.dpr,0,0,P.dpr,0,0);
+  og.lineWidth=2;og.strokeStyle=css('--ink');og.beginPath();og.arc(best.x,best.y,5.5,0,6.2832);og.stroke();
+  P.over.style.cursor=GAL.has(best.r.u)?'pointer':'';
+  showTip(e,pointTip(best.r));
+}
+function buildScatterLegend(){
+  var lg=$('legendSc');lg.textContent='';
+  var act=ORGS.filter(function(o){return active.has(o);});
+  var ring=GAL.size?' Los puntos con aro tienen modelo 3D: hacé clic para verlo.':'';
+  if(GAL.size){var rr=mk('span',null,null,lg);mk('i','rg',null,rr);rr.appendChild(document.createTextNode('Con modelo 3D'));}
+  if(view==='rg'){
+    var a=mk('span',null,null,lg);mk('i','ln',null,a);a.appendChild(document.createTextNode('Ajuste Theil-Sen'));
+    var b=mk('span',null,null,lg);mk('i','ln d',null,b);b.appendChild(document.createTextNode('Pendiente 1/3 (bolita compacta)'));
+    $('scDesc').textContent='Cada punto es una proteína: más a la derecha, más larga; más arriba, más grande en el espacio. Los puntos fuertes son las proteínas bien plegadas (50 aminoácidos o más y confianza media mayor a 70), que usamos para el ajuste; el resto aparece más tenue.'+ring;
+    var bs=act.map(function(o){return STATS[o].ts.b;}),lo=Math.min.apply(null,bs),hi=Math.max.apply(null,bs);
+    $('takeSc').innerHTML='<b>En palabras simples:</b> una proteína larga ocupa más lugar, pero no tanto más. Si fuera una bolita compacta, para duplicar su radio harían falta 8 veces más aminoácidos (pendiente 1/3). Lo que medimos va de '+fmt(lo,2)+(hi-lo>0.005?' a '+fmt(hi,2):'')+': muy parecido a una bolita compacta.';
+  }else{
+    $('scDesc').textContent='Cada punto es una proteína: más a la derecha, más larga; más arriba, más “hilo suelto”. Pasá el cursor por un punto para ver cuál es.'+ring;
+    var rs=act.slice().sort(function(x,y){return STATS[y].rho_d.rho-STATS[x].rho_d.rho;});
+    $('takeSc').innerHTML='<b>En palabras simples:</b> en el parásito de la malaria, cuanto más larga es la proteína, más hilo suelto suele tener; en <i>E. coli</i> y en la arquea casi no se nota. Fuerza de la relación (ρ de Spearman, de 0 = ninguna a 1 = perfecta): '+rs.map(function(o){return NAME[o]+' '+fmt(STATS[o].rho_d.rho,2);}).join(' · ')+'.';
+  }
+}
+function drawTakes(){
+  var act=ORGS.filter(function(o){return active.has(o);});
+  var byP=act.slice().sort(function(a,b){return STATS[b].prop-STATS[a].prop;});
+  var hi=byP[0],lo=byP[byP.length-1];
+  function una(o){var q=STATS[o].prop;return q>0?'cerca de 1 de cada '+fmt(Math.round(1/q),0):'ninguna';}
+  $('takeBars').innerHTML='<b>En palabras simples:</b> '+(act.length===1?'en <i>'+NAME[hi]+'</i>, '+fmt(STATS[hi].prop*100,1)+'% de las proteínas son “muy sueltas” ('+una(hi)+').':'entre los organismos elegidos, <i>'+NAME[hi]+'</i> tiene más proteínas muy sueltas ('+fmt(STATS[hi].prop*100,1)+'%, '+una(hi)+') y <i>'+NAME[lo]+'</i> menos ('+fmt(STATS[lo].prop*100,1)+'%, '+una(lo)+').');
+  var byD=act.slice().sort(function(a,b){return MB[b].d-MB[a].d;});
+  var a=byD[0],z=byD[byD.length-1];
+  $('takeBands').innerHTML='<b>En palabras simples:</b> '+(act.length===1?'en <i>'+NAME[a]+'</i>, el '+fmt(MB[a].d,1)+'% de una proteína típica tiene confianza muy baja y el '+fmt(MB[a].b4,1)+'% muy alta.':'la proteína típica de <i>'+NAME[a]+'</i> tiene el '+fmt(MB[a].d,1)+'% de su cadena con confianza muy baja (hilo suelto); en <i>'+NAME[z]+'</i>, el '+fmt(MB[z].d,1)+'%.');
+}
+
+/* ---- visor 3D ---- */
+var BANDC=['#ff7d45','#ffdb13','#65cbf3','#0053d6'];
+var V={yaw:0.5,pitch:-0.25,zoom:1,auto:true,color:'conf',dirty:true,vis:true,bg:'#000'};
+function bandCol(p){return p>90?BANDC[3]:p>70?BANDC[2]:p>50?BANDC[1]:BANDC[0];}
+function d3(X,Y,Z,i,j){var a=X[i]-X[j],b=Y[i]-Y[j],c=Z[i]-Z[j];return Math.sqrt(a*a+b*b+c*c);}
+function prep3(u){
+  var it=ST.items[u],n=it.p.length,X=new Float32Array(n),Y=new Float32Array(n),Z=new Float32Array(n),R=0,i,k;
+  for(i=0;i<n;i++){X[i]=it.c[3*i]/10;Y[i]=it.c[3*i+1]/10;Z[i]=it.c[3*i+2]/10;var q=Math.sqrt(X[i]*X[i]+Y[i]*Y[i]+Z[i]*Z[i]);if(q>R)R=q;}
+  var T=new Uint8Array(n);
+  for(i=0;i+4<n;i++){var a3=d3(X,Y,Z,i,i+3),a4=d3(X,Y,Z,i,i+4);if(a3>=4.6&&a3<=5.9&&a4>=5.8&&a4<=6.8)for(k=i;k<=i+4;k++)T[k]=1;}
+  for(i=0;i+3<n;i++){if(d3(X,Y,Z,i,i+3)>=9&&d3(X,Y,Z,i,i+2)>=6)for(k=i;k<=i+3;k++)if(T[k]===0)T[k]=2;}
+  for(i=0;i<n;i++)if(it.p[i]<50)T[i]=0;
+  var ord=[];for(i=0;i<n-1;i++)ord.push(i);
+  S3={u:u,n:n,X:X,Y:Y,Z:Z,R:R||1,T:T,P:it.p,px:new Float32Array(n),py:new Float32Array(n),pz:new Float32Array(n),ps:new Float32Array(n),ord:ord};
+}
+var WID=[0.8,1.7,1.4];
+function draw3d(){
+  var cv=$('cv3d');if(!cv||!S3)return;
+  var W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
+  if(!W||!H)return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  var g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  var n=S3.n,R=S3.R,cyw=Math.cos(V.yaw),syw=Math.sin(V.yaw),cp=Math.cos(V.pitch),sp=Math.sin(V.pitch),D=R*3.6,k=Math.min(W,H)*0.40/R*V.zoom;
+  var X=S3.X,Y=S3.Y,Z=S3.Z,px=S3.px,py=S3.py,pz=S3.pz,ps=S3.ps,i;
+  for(i=0;i<n;i++){
+    var x1=X[i]*cyw+Z[i]*syw,z1=-X[i]*syw+Z[i]*cyw,y2=Y[i]*cp-z1*sp,z2=Y[i]*sp+z1*cp,s=D/(D-z2);
+    px[i]=W/2+x1*s*k;py[i]=H/2-y2*s*k;pz[i]=z2;ps[i]=s;
+  }
+  S3.ord.sort(function(a,b){return (pz[a]+pz[a+1])-(pz[b]+pz[b+1]);});
+  g.lineCap='round';g.lineJoin='round';
+  var pass,idx,o,j,fr,w,col;
+  for(pass=0;pass<2;pass++){
+    for(idx=0;idx<S3.ord.length;idx++){
+      o=S3.ord[idx];j=o+1;fr=Math.max(0,Math.min(1,((pz[o]+pz[j])/2+R)/(2*R)));
+      w=Math.max(WID[S3.T[o]],WID[S3.T[j]])*(ps[o]+ps[j])/2*k;w=Math.max(1.3,Math.min(10,w));
+      if(pass===0){g.globalAlpha=0.35+0.55*fr;g.strokeStyle=V.bg;g.lineWidth=w+2.4;}
+      else{
+        g.globalAlpha=0.5+0.5*fr;
+        col=V.color==='conf'?bandCol((S3.P[o]+S3.P[j])/2):'hsl('+Math.round(220-200*o/n)+',75%,'+(55+Math.round(8*fr))+'%)';
+        g.strokeStyle=col;g.lineWidth=w;
+      }
+      g.beginPath();g.moveTo(px[o],py[o]);g.lineTo(px[j],py[j]);g.stroke();
+    }
+  }
+  g.globalAlpha=1;
+}
+function explain(r){
+  var t;
+  if(r.p<60)t='AlphaFold tiene poca confianza en casi toda esta cadena (amarillo y naranja): la forma que ves es una suposición débil, no una estructura firme.';
+  else if(r.d<5&&r.p>=85)t='Es una proteína “prolija”: casi toda la cadena tiene forma definida y AlphaFold está muy seguro de cómo se pliega. En el modelo se ve compacta y azul.';
+  else if(r.d>=50)t='Más de la mitad de esta cadena es “hilo suelto”: AlphaFold no sabe cómo se acomoda (naranja). Muchas proteínas reales tienen tramos flexibles a propósito, así que no siempre es un defecto del modelo.';
+  else if(r.d>=30)t='Cerca de un tercio de la cadena es hilo suelto (naranja): un cuerpo plegado con tramos flexibles colgando.';
+  else if(r.d>=10)t='Tiene un cuerpo bien plegado y algunos extremos o lazos flexibles.';
+  else t='Casi toda la cadena está plegada con buena confianza; apenas hay hilo suelto.';
+  return t;
+}
+function legend3d(){
+  var lg=$('legend3d');lg.textContent='';
+  if(V.color==='conf'){
+    [['Muy segura (> 90)',3],['Segura (70–90)',2],['Poco segura (50–70)',1],['No sabe cómo se acomoda (< 50)',0]].forEach(function(b){var s=mk('span',null,null,lg);var i=mk('i',null,null,s);i.style.background=BANDC[b[1]];s.appendChild(document.createTextNode(b[0]));});
+  }else{
+    var a=mk('span',null,'Inicio de la cadena (N)',lg);mk('i','grad',null,lg);mk('span',null,'Final (C)',lg);
+  }
+}
+function info3d(u){
+  var r=UM[u],box=$('info3d');box.textContent='';
+  if(!r)return;
+  mk('h3',null,r.nm,box);
+  var m=mk('div','v3meta',null,box);
+  if(/^[A-Z0-9]+$/.test(u)){var a=mk('a',null,u,m);a.href='https://alphafold.ebi.ac.uk/entry/'+u;a.target='_blank';a.rel='noopener noreferrer';}else m.appendChild(document.createTextNode(u));
+  m.appendChild(document.createTextNode(' · '+NAME[r.o]+' · '+fmt(r.n,0)+' aminoácidos'));
+  var bar=mk('div','v3bar',null,box);bar.setAttribute('role','img');bar.setAttribute('aria-label','Reparto de confianza de esta proteína');
+  [[r.d,0],[r.b2,1],[r.b3,2],[r.b4,3]].forEach(function(b){var s=mk('span',null,null,bar);s.style.width=Math.max(0,b[0])+'%';s.style.background=BANDC[b[1]];s.title=fmt(b[0],1)+'%';});
+  var nums=mk('div','v3nums',null,box);
+  [['No sabe',fmt(r.d,1)+'%'],['Poco segura',fmt(r.b2,1)+'%'],['Segura',fmt(r.b3,1)+'%'],['Muy segura',fmt(r.b4,1)+'%']].forEach(function(q){var s=mk('span',null,q[0]+' ',nums);mk('b',null,q[1],s);});
+  mk('p',null,explain(r),box);
+  mk('p','small','Confianza media (pLDDT): '+fmt(r.p,1)+' de 100. Radio de giro: '+fmt(r.r,1)+' Å (10 Å = 1 nanómetro). Que AlphaFold tenga poca confianza suele coincidir con zonas flexibles, pero es una predicción, no una medición.',box);
+}
+function show3d(u,scroll){
+  if(!ST||!ST.items[u])return;
+  prep3(u);V.dirty=true;
+  var s=$('sel3d');if(s.value!==u)s.value=u;
+  info3d(u);legend3d();
+  if(scroll){var el=$('sec3d');try{el.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}catch(e){el.scrollIntoView();}}
+}
+function syncAuto(){$('b-auto').setAttribute('aria-pressed',V.auto?'true':'false');}
+function setColor(c){V.color=c;$('c-conf').setAttribute('aria-pressed',c==='conf'?'true':'false');$('c-pos').setAttribute('aria-pressed',c==='pos'?'true':'false');legend3d();V.dirty=true;}
+function init3d(){
+  GAL=new Set(Object.keys(ST.items).filter(function(u){return UM[u];}));
+  var sel=$('sel3d');sel.textContent='';
+  ORGS.forEach(function(o){
+    var g=document.createElement('optgroup');g.label=NAME[o]+' · '+GROUP[o];
+    var L=Array.from(GAL).filter(function(u){return UM[u].o===o;}).sort(function(a,b){return UM[a].nm.localeCompare(UM[b].nm);});
+    L.forEach(function(u){var op=document.createElement('option');op.value=u;op.textContent=UM[u].nm.slice(0,60)+' ('+u+')';g.appendChild(op);});
+    sel.appendChild(g);
+  });
+  $('foot3d').textContent='Mostramos '+fmt(GAL.size,0)+' proteínas elegidas a propósito (las más ordenadas, las más sueltas, algunas intermedias y otras al azar), así que no representan al proteoma completo. Para el resto, el código UniProt de la tabla abre la ficha en AlphaFold DB.';
+  var start=GAL.has('P0AA25')?'P0AA25':Array.from(GAL)[0];
+  show3d(start,false);
+  buildScatterLegend();panels.forEach(drawPanel);buildTable(true);renderCands();
+}
+function setup3d(){
+  var cv=$('cv3d'),ptrs={};
+  function clampZ(z){return Math.max(0.5,Math.min(4,z));}
+  cv.addEventListener('pointerdown',function(e){try{cv.setPointerCapture(e.pointerId);}catch(x){}ptrs[e.pointerId]={x:e.clientX,y:e.clientY};V.auto=false;syncAuto();});
+  cv.addEventListener('pointermove',function(e){
+    var p=ptrs[e.pointerId];if(!p)return;var ids=Object.keys(ptrs);
+    if(ids.length===1){V.yaw+=(e.clientX-p.x)*0.01;V.pitch=Math.max(-1.5,Math.min(1.5,V.pitch+(e.clientY-p.y)*0.01));}
+    else if(ids.length===2){var oid=ids.filter(function(id){return String(id)!==String(e.pointerId);})[0],q=ptrs[oid];var d0=Math.hypot(p.x-q.x,p.y-q.y),d1=Math.hypot(e.clientX-q.x,e.clientY-q.y);if(d0>0)V.zoom=clampZ(V.zoom*d1/d0);}
+    p.x=e.clientX;p.y=e.clientY;V.dirty=true;
+  });
+  ['pointerup','pointercancel'].forEach(function(t){cv.addEventListener(t,function(e){delete ptrs[e.pointerId];});});
+  cv.addEventListener('wheel',function(e){e.preventDefault();V.zoom=clampZ(V.zoom*Math.exp(-e.deltaY*0.0012));V.dirty=true;},{passive:false});
+  cv.addEventListener('keydown',function(e){
+    var k=e.key,used=true;
+    if(k==='ArrowLeft')V.yaw-=0.15;else if(k==='ArrowRight')V.yaw+=0.15;else if(k==='ArrowUp')V.pitch=Math.max(-1.5,V.pitch-0.15);else if(k==='ArrowDown')V.pitch=Math.min(1.5,V.pitch+0.15);
+    else if(k==='+'||k==='=')V.zoom=clampZ(V.zoom*1.15);else if(k==='-')V.zoom=clampZ(V.zoom/1.15);else used=false;
+    if(used){e.preventDefault();V.auto=false;syncAuto();V.dirty=true;}
+  });
+  $('sel3d').addEventListener('change',function(){show3d(this.value,false);});
+  $('c-conf').addEventListener('click',function(){setColor('conf');});
+  $('c-pos').addEventListener('click',function(){setColor('pos');});
+  $('b-auto').addEventListener('click',function(){V.auto=!V.auto;syncAuto();});
+  $('b-rand').addEventListener('click',function(){var L=Array.from(GAL);if(L.length)show3d(L[Math.floor(Math.random()*L.length)],false);});
+  $('b-reset').addEventListener('click',function(){V.yaw=0.5;V.pitch=-0.25;V.zoom=1;V.dirty=true;});
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)V.auto=false;
+  syncAuto();
+  if('IntersectionObserver' in window){new IntersectionObserver(function(en){V.vis=en[0].isIntersecting;if(V.vis)V.dirty=true;}).observe(cv);}
+  (function loop(){if(V.vis&&S3){if(V.auto){V.yaw+=0.006;V.dirty=true;}if(V.dirty){V.dirty=false;draw3d();}}requestAnimationFrame(loop);})();
+}
+
+/* ---- tabla de proteinas ---- */
+var SORTS={d:function(a,b){return b.d-a.d;},n:function(a,b){return b.n-a.n;},p:function(a,b){return a.p-b.p;},r:function(a,b){return b.r-a.r;}};
+var tblLimit=25,tblList=[];
+function buildTable(reset){
+  if(reset)tblLimit=25;
+  var q=$('q').value.trim().toLowerCase(),key=$('sortBy').value;
+  var only=$('only3d').checked,fn=$('fnSel').value;
+  tblList=DATA.filter(function(r){return active.has(r.o)&&(!only||GAL.has(r.u))&&(fn==='all'||(fn==='hide')!==r.un)&&(!q||r.nm.toLowerCase().indexOf(q)>=0||r.u.toLowerCase().indexOf(q)>=0);}).sort(SORTS[key]);
+  var tb=$('tbody');tb.textContent='';
+  tblList.slice(0,tblLimit).forEach(function(r){
+    var tr=mk('tr',null,null,tb),td=mk('td',null,null,tr);
+    if(/^[A-Z0-9]+$/.test(r.u)){var a=mk('a',null,r.u,td);a.href='https://alphafold.ebi.ac.uk/entry/'+r.u;a.target='_blank';a.rel='noopener noreferrer';}else td.textContent=r.u;
+    mk('td','nm',r.nm,tr);mk('td',null,NAME[r.o],tr).style.fontStyle='italic';
+    mk('td','num',fmt(r.n,0),tr);mk('td','num',fmt(r.p,1),tr);mk('td','num',fmt(r.d,1)+'%',tr);mk('td','num',fmt(r.r,1),tr);
+    var t3=mk('td',null,null,tr);
+    if(GAL.has(r.u)){var bb=mk('button','v3b','3D',t3);bb.type='button';bb.setAttribute('aria-label','Ver '+r.nm+' en 3D');bb.addEventListener('click',function(){show3d(r.u,true);});}
+  });
+  $('cnt').textContent=fmt(tblList.length,0)+' proteínas';
+  $('more').style.display=tblList.length>tblLimit?'':'none';
+}
+
+/* ---- validacion y candidatas ---- */
+function renderVal(V0){
+  var sec=$('secVal');if(!V0){return;}
+  sec.hidden=false;
+  var m=V0.meta;
+  $('valDesc').textContent='Comparamos las predicciones con estructuras resueltas en laboratorio (Protein Data Bank): '+fmt(V0.disorder.ALL.n_prot,0)+' proteínas de los cuatro organismos que tienen al menos una. Dos pruebas, una por columna.';
+  var g=$('valDis');g.textContent='';
+  ORGS.concat(['ALL']).forEach(function(o){
+    var s=V0.disorder[o];if(!s)return;
+    var c=mk('div','vcard',null,g);
+    var t=mk('div','o',null,c);if(o!=='ALL'){var d=mk('span','dot',null,t);d.style.background=orgVar(o);mk('span',null,NAME[o],t);}else{t.style.fontStyle='normal';t.style.fontWeight='700';t.textContent='Los cuatro juntos';}
+    mk('div','k','Acierto (AUC)',c);
+    mk('div','v',fmt(s.auc,2),c);
+    mk('div','s','IC 95%: '+fmt(s.auc_lo,2)+' a '+fmt(s.auc_hi,2)+' · '+fmt(s.n_prot,0)+' proteínas',c);
+  });
+  var A=V0.disorder.ALL;
+  $('valDisTake').innerHTML='<b>En palabras simples:</b> el acierto va de 0,5 (azar) a 1 (perfecto). Si tomás al azar un residuo no visto y uno visto, AlphaFold le pone menos confianza al no visto el '+fmt(A.auc*100,0)+'% de las veces. Con el corte de 50: de cada 100 residuos que AlphaFold marca como sueltos, '+fmt(A.ppv*100,0)+' tampoco se vieron en el experimento, y detecta '+fmt(A.sens*100,0)+' de cada 100 de los no vistos.';
+  // Rg
+  var R=V0.rg,box=$('valRg');box.textContent='';
+  var W=Math.max(box.clientWidth,260),H=300,ml=46,mb=38,mt=8,mr=10;
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Radio de giro predicho contra medido'},box);
+  var lo=Math.log10(Math.min.apply(null,R.pts.map(function(p){return Math.min(p.exp,p.af);}))*0.9),hi=Math.log10(Math.max.apply(null,R.pts.map(function(p){return Math.max(p.exp,p.af);}))*1.1);
+  function X(v){return ml+(Math.log10(v)-lo)/(hi-lo)*(W-ml-mr);} function Y(v){return H-mb-(Math.log10(v)-lo)/(hi-lo)*(H-mb-mt);}
+  [10,20,50,100].forEach(function(t){if(Math.log10(t)>lo&&Math.log10(t)<hi){sv('line',{x1:X(t),x2:X(t),y1:mt,y2:H-mb,style:'stroke:var(--grid)'},svg);sv('line',{x1:ml,x2:W-mr,y1:Y(t),y2:Y(t),style:'stroke:var(--grid)'},svg);sv('text',{x:X(t),y:H-mb+15,'text-anchor':'middle',style:'fill:var(--ink2);font-size:11px',text:String(t)},svg);sv('text',{x:ml-6,y:Y(t)+4,'text-anchor':'end',style:'fill:var(--ink2);font-size:11px',text:String(t)},svg);}});
+  sv('line',{x1:ml,x2:ml,y1:mt,y2:H-mb,style:'stroke:var(--axis)'},svg);sv('line',{x1:ml,x2:W-mr,y1:H-mb,y2:H-mb,style:'stroke:var(--axis)'},svg);
+  var a=Math.pow(10,lo),b=Math.pow(10,hi);sv('line',{x1:X(a),y1:Y(a),x2:X(b),y2:Y(b),style:'stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4'},svg);
+  sv('text',{x:ml+(W-ml-mr)/2,y:H-6,'text-anchor':'middle',style:'fill:var(--ink2);font-size:11.5px',text:'Radio de giro medido en el PDB (Å, log)'},svg);
+  var yl=sv('text',{x:12,y:mt+(H-mb-mt)/2,'text-anchor':'middle',transform:'rotate(-90 12 '+(mt+(H-mb-mt)/2)+')',style:'fill:var(--ink2);font-size:11.5px',text:'Predicho por AlphaFold (Å, log)'},svg);
+  R.pts.forEach(function(p){
+    var c=sv('circle',{cx:X(p.exp),cy:Y(p.af),r:4.5,style:'fill:'+orgVar(p.o)+';fill-opacity:.8;stroke:var(--surface);stroke-width:1'},svg);
+    c.addEventListener('pointermove',function(e){showTip(e,{title:(UM[p.u]?UM[p.u].nm:p.u),rows:[['UniProt',p.u],['Estructura',p.pdb+' · '+p.m],['Medido',fmt(p.exp,1)+' Å'],['AlphaFold',fmt(p.af,1)+' Å'],['Diferencia',fmt((p.af/p.exp-1)*100,1)+'%']]});});
+    c.addEventListener('pointerleave',hideTip);
+  });
+  var lg=$('valRgLeg');lg.textContent='';var l1=mk('span',null,null,lg);mk('i','ln d',null,l1);l1.appendChild(document.createTextNode('Coinciden exactamente'));
+  $('valRgTake').innerHTML='<b>En palabras simples:</b> si todos los puntos cayeran sobre la línea, AlphaFold acertaría el tamaño de forma perfecta. Con '+fmt(R.n,0)+' proteínas, la diferencia típica es de '+fmt(R.median_abs_pct,1)+'%, y '+fmt(R.within5*100,0)+'% quedan a menos de 5% de lo medido (ρ de Spearman = '+fmt(R.spearman,2)+').';
+  var L=$('valLimits');L.textContent='';
+  V0.limits.forEach(function(t){mk('li',null,t,L);});
+}
+var GOD=null;
+function renderGO(){
+  if(!GOD)return;
+  $('secGO').hidden=false;
+  var sel=$('goOrg');
+  if(!sel.options.length){
+    ORGS.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=NAME[o];sel.appendChild(op);});
+    sel.value='YEAST';sel.addEventListener('change',renderGO);
+  }
+  $('goDesc').textContent='Comparamos las proteínas muy desordenadas (30% o más de sus residuos con pLDDT menor a 50) con el resto de su propio proteoma, usando las funciones que UniProt les asigna (Gene Ontology). Solo se muestran las diferencias que resisten la corrección por comparar cientos de funciones a la vez (q menor a 0,05).';
+  var o=sel.value,S=GOD.org[o],C=GOD.cov[o];
+  var tb=$('goBody');tb.textContent='';
+  S.enr.forEach(function(r){
+    var tr=mk('tr',null,null,tb);mk('td','nm',r.nm,tr);
+    mk('td','num',fmt(r.a/S.Na*100,0)+'% ('+fmt(r.a,0)+')',tr);mk('td','num',fmt(r.b/S.Nb*100,1)+'% ('+fmt(r.b,0)+')',tr);
+    mk('td','num','×'+fmt(r.OR,1),tr);mk('td','num',r.q<0.001?'<0,001':fmt(r.q,3),tr);
+  });
+  if(!S.enr.length){var tr=mk('tr',null,null,tb),td=mk('td',null,'Ninguna función resiste la corrección. Con solo '+fmt(S.Na,0)+' proteínas muy desordenadas, la prueba no tiene fuerza para detectar diferencias.',tr);td.colSpan=5;}
+  $('goCnt').textContent=fmt(S.Na,0)+' muy desordenadas de '+fmt(S.Na+S.Nb,0)+' · '+fmt(S.ne,0)+' funciones más frecuentes y '+fmt(S.nd,0)+' menos frecuentes de '+fmt(S.nt,0)+' evaluadas';
+  var dep=S.dep.slice(0,3).map(function(r){return r.nm;});
+  $('goTake').innerHTML='<b>En palabras simples:</b> '+(S.enr.length?'las proteínas muy desordenadas se concentran en unas pocas tareas. ':'')+(dep.length?'En cambio, son mucho menos frecuentes en categorías como: '+dep.join('; ')+'.':'')+' De las muy desordenadas, '+fmt(C.go_muy*100,0)+'% tiene alguna función anotada, contra '+fmt(C.go_resto*100,0)+'% del resto.';
+  var L=$('goLimits');L.textContent='';
+  ['Una función “asignada” no es una función medida: muchas anotaciones se infieren por parecido de secuencia.','Las proteínas muy desordenadas están peor anotadas, así que parte de lo que falta es falta de estudio, no falta de función.','Un aviso importante: varias de las funciones más llamativas salen de familias con muchas copias casi iguales (por ejemplo, los elementos Ty de la levadura o las proteínas de superficie del parásito). Esas copias cuentan una por una, aunque no son independientes entre sí.','Se usaron las funciones que UniProt anota de forma directa, sin sumar las funciones más generales que contienen a cada una. Solo se evaluaron funciones con al menos 5 proteínas en el organismo. Prueba exacta de Fisher y corrección de Benjamini-Hochberg dentro de cada organismo. Fuente: UniProt y Gene Ontology, '+GOD.meta.fecha+'.'].forEach(function(t){mk('li',null,t,L);});
+}
+var CANDS=null;
+function renderCands(){
+  if(!CANDS)return;
+  $('secCand').hidden=false;
+  var sel=$('candOrg');
+  if(!sel.options.length){
+    var o0=document.createElement('option');o0.value='all';o0.textContent='Los cuatro organismos';sel.appendChild(o0);
+    ORGS.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=NAME[o];sel.appendChild(op);});
+    sel.addEventListener('change',renderCands);
+  }
+  $('candDesc').textContent='De las proteínas “uncharacterized” (sin función demostrada), estas tienen una estructura que AlphaFold predice con mucha seguridad y de forma compacta: buenas candidatas para estudiar en el laboratorio. Son '+fmt(CANDS.total,0)+' en total; mostramos las 25 más seguras de cada organismo. Por parecido de secuencia, '+fmt(CANDS.resumen.A,0)+' de las '+fmt(CANDS.total,0)+' ya tienen un dominio o una familia con función conocida (InterPro); '+fmt(CANDS.resumen.B,0)+' solo parecen a familias de función desconocida y '+fmt(CANDS.resumen.C,0)+' no se parecen a nada anotado. Los criterios son confianza media de 85 o más, 5% o menos de residuos muy inciertos, entre 80 y 800 aminoácidos, y tamaño a lo sumo 15% mayor que el esperado para una proteína compacta.';
+  var f=sel.value,L=CANDS.rows.filter(function(r){return f==='all'||r.o===f;});
+  var tb=$('candBody');tb.textContent='';
+  L.forEach(function(r){
+    var tr=mk('tr',null,null,tb),td=mk('td',null,null,tr);
+    var a=mk('a',null,r.u,td);a.href='https://alphafold.ebi.ac.uk/entry/'+r.u;a.target='_blank';a.rel='noopener noreferrer';
+    mk('td','nm',r.nm,tr);mk('td',null,NAME[r.o],tr).style.fontStyle='italic';
+    mk('td','num',fmt(r.n,0),tr);mk('td','num',fmt(r.p,1),tr);mk('td','num',fmt(r.q,2),tr);
+    mk('td',null,r.pdb===1?'ya tiene':(r.pdb===0?'no tiene':'?'),tr);
+    var hint=r.c==='A'?r.h+(r.w?' (grupo amplio)':''):(r.c==='B'?'solo una familia de función desconocida':'sin dominios conocidos');
+    var th=mk('td',r.c==='A'?null:'dim',null,tr);
+    if(r.c==='A'&&r.i){var ha=mk('a',null,hint,th);ha.href='https://www.ebi.ac.uk/interpro/entry/InterPro/'+r.i+'/';ha.target='_blank';ha.rel='noopener noreferrer';}else th.textContent=hint;
+    var t3=mk('td',null,null,tr);
+    if(GAL.has(r.u)){var bb=mk('button','v3b','3D',t3);bb.type='button';bb.addEventListener('click',function(){show3d(r.u,true);});}
+  });
+  $('candCnt').textContent=fmt(L.length,0)+' proteínas';
+  $('candFoot').textContent='La columna PDB dice si ya hay una estructura medida en el Protein Data Bank (consulta del '+CANDS.fecha+'). Las que no tienen son las más novedosas. La pista de función es una predicción por parecido, no una función demostrada: dice a qué familia se parece, no qué hace exactamente en este organismo. “Grupo amplio” indica un parecido débil con una superfamilia grande. Para buscar parecidos con proteínas conocidas, el archivo del modelo se puede subir a un buscador de estructuras como Foldseek; no lo hicimos acá.';
+}
+
+/* ---- control general ---- */
+function buildChips(){
+  var f=$('filters');
+  ORGS.forEach(function(o){
+    var b=mk('button','chip',null,f);b.type='button';b.setAttribute('aria-pressed','true');
+    var d=mk('span','dot',null,b);d.style.background=orgVar(o);
+    mk('i',null,NAME[o],b);
+    b.addEventListener('click',function(){
+      if(active.has(o)){if(active.size===1)return;active.delete(o);}else active.add(o);
+      b.setAttribute('aria-pressed',active.has(o)?'true':'false');renderAll();
+    });
+  });
+}
+function renderAll(){V.bg=css('--bg');V.dirty=true;if(window.__VAL)renderVal(window.__VAL);drawBars();drawBands();buildSummary();drawTakes();buildScatterLegend();buildPanels();buildTable(true);}
+function setMode(m,noSave){
+  mode=m==='light'?'light':'dark';
+  document.documentElement.setAttribute('data-mode',mode);
+  $('md-dark').setAttribute('aria-pressed',mode==='dark'?'true':'false');
+  $('md-light').setAttribute('aria-pressed',mode==='light'?'true':'false');
+  if(!noSave){try{localStorage.setItem('af-mode',mode);}catch(e){}}
+  if(DATA.length)requestAnimationFrame(renderAll);
+}
+function setStyle(s,fromHash){
+  if(s!=='sobrio'&&s!=='llamativo'&&s!=='intermedio')s='intermedio';
+  document.documentElement.setAttribute('data-style',s);
+  $('st-sobrio').setAttribute('aria-pressed',s==='sobrio'?'true':'false');
+  $('st-llamativo').setAttribute('aria-pressed',s==='llamativo'?'true':'false');
+  $('st-intermedio').setAttribute('aria-pressed',s==='intermedio'?'true':'false');
+  try{localStorage.setItem('af-style2',s);}catch(e){}
+  if(!fromHash&&location.hash!=='#'+s){try{location.hash=s;}catch(e){}}
+  if(DATA.length)requestAnimationFrame(renderAll);
+}
+function setView(v){
+  view=v;$('v-disorder').setAttribute('aria-pressed',v==='disorder'?'true':'false');$('v-rg').setAttribute('aria-pressed',v==='rg'?'true':'false');
+  buildScatterLegend();buildPanels();
+}
+function init(){
+  ORGS.forEach(function(o){BY[o]=[];});
+  DATA.forEach(function(r){BY[r.o].push(r);});
+  var ns=DATA.map(function(r){return r.n;}),rs=DATA.map(function(r){return r.r;});
+  DOM.nMin=Math.min.apply(null,ns);DOM.nMax=Math.max.apply(null,ns);DOM.rMin=Math.min.apply(null,rs);DOM.rMax=Math.max.apply(null,rs);
+  ORGS.forEach(function(o){var m={d:0,b2:0,b3:0,b4:0},L=BY[o];L.forEach(function(r){m.d+=r.d;m.b2+=r.b2;m.b3+=r.b3;m.b4+=r.b4;});for(var k in m)m[k]/=L.length;MB[o]=m;});
+  DATA.forEach(function(r){UM[r.u]=r;r.un=/uncharacteri[sz]ed/i.test(r.nm);});
+  buildLegend();renderAll();
+  if(ST)init3d();
+  fetch('validacion.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){window.__VAL=j;renderVal(j);}).catch(function(){});
+  fetch('go_enriquecimiento.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){GOD=j;renderGO();}).catch(function(){});
+  fetch('candidatas.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){CANDS=j;renderCands();}).catch(function(){});
+}
+$('bigNum').textContent=fmt(STATS.PLAF7.prop*100,1)+'%';
+$('bigEcoli').textContent=fmt(STATS.ECOLI.prop*100,1)+'%';
+buildChips();
+$('md-dark').addEventListener('click',function(){setMode('dark');});
+$('md-light').addEventListener('click',function(){setMode('light');});
+$('only3d').addEventListener('change',function(){buildTable(true);});
+$('fnSel').addEventListener('change',function(){buildTable(true);});
+setup3d();
+$('st-sobrio').addEventListener('click',function(){setStyle('sobrio');});
+$('st-llamativo').addEventListener('click',function(){setStyle('llamativo');});
+$('st-intermedio').addEventListener('click',function(){setStyle('intermedio');});
+$('v-disorder').addEventListener('click',function(){setView('disorder');});
+$('v-rg').addEventListener('click',function(){setView('rg');});
+$('q').addEventListener('input',function(){buildTable(true);});
+$('sortBy').addEventListener('change',function(){buildTable(true);});
+$('more').addEventListener('click',function(){tblLimit+=25;buildTable(false);});
+window.addEventListener('hashchange',function(){var h=location.hash.replace('#','');if(h==='sobrio'||h==='llamativo'||h==='intermedio')setStyle(h,true);});
+var rzT=null;window.addEventListener('resize',function(){cancelAnimationFrame(rzT);rzT=requestAnimationFrame(function(){if(DATA.length){drawBars();drawBands();panels.forEach(drawPanel);V.dirty=true;}});});
+var h0=location.hash.replace('#',''),s0=null;
+if(h0==='sobrio'||h0==='llamativo'||h0==='intermedio')s0=h0;else{try{s0=localStorage.getItem('af-style2');}catch(e){}}
+var m0=null;try{m0=localStorage.getItem('af-mode');}catch(e){}
+setMode(m0==='light'?'light':'dark',true);
+setStyle(s0||'intermedio',true);
+fetch('structures.json').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){ST=j;if(DATA.length)init3d();}).catch(function(err){var b=$('info3d');if(b)mk('p',null,'No se pudieron cargar los modelos 3D ('+err.message+').',b);});
+fetch('data.json').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(rows){
+  DATA=rows.map(function(a){return{u:a[0],o:a[1],n:a[2],p:a[3],d:a[4],b2:a[5],b3:a[6],b4:a[7],r:a[8],nm:a[9]};});
+  init();
+}).catch(function(err){
+  ['chartBars','chartBands','panels'].forEach(function(id){mk('div','empty','No se pudieron cargar los datos ('+err.message+'). Recargá la página.',$(id));});
+});
+})();
+</script>
+</body>
+</html>

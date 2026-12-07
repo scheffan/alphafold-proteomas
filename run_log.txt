@@ -1,0 +1,41 @@
+Carpeta: D:\Proyectos\Alphafold_dash
+Proteomas encontrados: ['UP000000625_83333_ECOLI_v6.tar', 'UP000000805_243232_METJA_v6.tar', 'UP000001450_36329_PLAF7_v6.tar', 'UP000002311_559292_YEAST_v6.tar']
+  ECOLI: 500 proteinas (2s)
+  ECOLI: 1000 proteinas (3s)
+  ECOLI: 1500 proteinas (4s)
+  ECOLI: 2000 proteinas (6s)
+  ECOLI: 2500 proteinas (8s)
+  ECOLI: 3000 proteinas (9s)
+  ECOLI: 3500 proteinas (11s)
+  ECOLI: 4000 proteinas (12s)
+ECOLI: 4370 proteinas, 0 errores, 13s -> D:\Proyectos\Alphafold_dash\metricas_ECOLI.csv
+  METJA: 500 proteinas (1s)
+  METJA: 1000 proteinas (3s)
+  METJA: 1500 proteinas (4s)
+METJA: 1773 proteinas, 0 errores, 5s -> D:\Proyectos\Alphafold_dash\metricas_METJA.csv
+  PLAF7: 500 proteinas (3s)
+  PLAF7: 1000 proteinas (6s)
+  PLAF7: 1500 proteinas (9s)
+  PLAF7: 2000 proteinas (12s)
+  PLAF7: 2500 proteinas (15s)
+  PLAF7: 3000 proteinas (18s)
+  PLAF7: 3500 proteinas (22s)
+  PLAF7: 4000 proteinas (25s)
+  PLAF7: 4500 proteinas (28s)
+  PLAF7: 5000 proteinas (31s)
+PLAF7: 5168 proteinas, 0 errores, 32s -> D:\Proyectos\Alphafold_dash\metricas_PLAF7.csv
+  YEAST: 500 proteinas (7s)
+  YEAST: 1000 proteinas (10s)
+  YEAST: 1500 proteinas (12s)
+  YEAST: 2000 proteinas (15s)
+  YEAST: 2500 proteinas (17s)
+  YEAST: 3000 proteinas (19s)
+  YEAST: 3500 proteinas (22s)
+  YEAST: 4000 proteinas (24s)
+  YEAST: 4500 proteinas (26s)
+  YEAST: 5000 proteinas (29s)
+  YEAST: 5500 proteinas (31s)
+  YEAST: 6000 proteinas (33s)
+YEAST: 6055 proteinas, 0 errores, 33s -> D:\Proyectos\Alphafold_dash\metricas_YEAST.csv
+LISTO: 17366 proteinas en total -> D:\Proyectos\Alphafold_dash\metricas_proteomas.csv
+FIN codigo=0 

@@ -1,0 +1,10 @@
+ECOLI: buscando 79 proteinas en UP000000625_83333_ECOLI_v6.tar
+  ECOLI: 79 extraidas, 0 no encontradas
+METJA: buscando 78 proteinas en UP000000805_243232_METJA_v6.tar
+  METJA: 78 extraidas, 0 no encontradas
+PLAF7: buscando 80 proteinas en UP000001450_36329_PLAF7_v6.tar
+  PLAF7: 80 extraidas, 0 no encontradas
+YEAST: buscando 80 proteinas en UP000002311_559292_YEAST_v6.tar
+  YEAST: 80 extraidas, 0 no encontradas
+LISTO: 317 estructuras -> D:\Proyectos\Alphafold_dash\structures.json; no encontradas: []
+FIN codigo=0 
