@@ -14,9 +14,12 @@ import sys
 import numpy as np
 import pandas as pd
 
+# Las pistas de funcion (InterPro) y GO se bajaron solo para estos cuatro proteomas.
+ORIGINALES = ['METJA', 'ECOLI', 'YEAST', 'PLAF7']
 
-def seleccionar(df):
-    df = df[df.fragmento == 1].copy()
+
+def seleccionar(df, organismos=ORIGINALES):
+    df = df[(df.fragmento == 1) & df.organismo.isin(organismos)].copy()
     df['unc'] = df.nombre.str.contains(r'uncharacteri[sz]ed', case=False, regex=True)
     for _, g in df.groupby('organismo'):
         h = g[(g.plddt_mean > 70) & (g.pct_lt50 < 10) & (g.n_res >= 50)]

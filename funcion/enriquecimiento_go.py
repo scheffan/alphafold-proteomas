@@ -16,6 +16,7 @@ from scipy.stats import fisher_exact
 
 UMBRAL_DESORDEN = 30.0
 MIN_PROTEINAS = 5
+ORIGINALES = ['METJA', 'ECOLI', 'YEAST', 'PLAF7']  # los GO se bajaron solo para estos cuatro proteomas
 
 
 def bh(p):
@@ -28,7 +29,8 @@ def bh(p):
     return q
 
 
-def enriquecer(metricas, go):
+def enriquecer(metricas, go, organismos=ORIGINALES):
+    metricas = metricas[metricas.organismo.isin(organismos)]
     go = go.copy()
     go.columns = ['u', 'ids', 'txt']
     m = metricas[['uniprot', 'organismo', 'pct_lt50']].rename(columns={'uniprot': 'u'}).merge(go, on='u', how='left')

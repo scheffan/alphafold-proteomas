@@ -13,8 +13,9 @@ def cargar(nombre):
 
 def test_data_json_coincide_con_las_metricas():
     d = cargar('data.json')
-    assert len(d) == 17366 and all(len(f) == 10 for f in d)
-    assert len({f[0] for f in d}) == 17366
+    assert len(d) == 56952 and all(len(f) == 10 for f in d)
+    assert len({f[0] for f in d}) == 56952
+    assert {f[1] for f in d} == {'METJA', 'ECOLI', 'YEAST', 'PLAF7', 'TRYCC', 'HUMAN'}
 
 
 def test_json_del_tablero_tienen_los_campos_que_lee_la_pagina():
@@ -32,9 +33,12 @@ def test_json_del_tablero_tienen_los_campos_que_lee_la_pagina():
 
 def test_estructuras_3d_son_las_de_la_seleccion():
     s = cargar('structures.json')
-    assert len(s['items']) == 317
     sel = json.load(open(os.path.join(RAIZ, 'seleccion.json'), encoding='utf-8'))
-    assert sel and set(s['items'])
+    assert len(s['items']) == 477 == sum(len(v) for v in sel.values())
+    assert set(s['items']) == {u for v in sel.values() for u in v}
+    assert {v['o'] for v in s['items'].values()} == {'METJA', 'ECOLI', 'YEAST', 'PLAF7', 'TRYCC', 'HUMAN'}
+    for v in s['items'].values():
+        assert len(v['c']) == 3 * len(v['p'])
 
 
 def test_build_reproduce_el_tablero(tmp_path):

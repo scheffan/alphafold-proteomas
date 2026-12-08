@@ -18,18 +18,30 @@ from scipy import stats
 SEED = 20261130
 B_MEDIAN = 2000   # remuestreos bootstrap para medianas y proporciones
 B_SLOPE = 1000    # remuestreos para pendientes y Spearman
-ORDEN = ["METJA", "ECOLI", "YEAST", "PLAF7"]
+ORDEN = ["METJA", "ECOLI", "YEAST", "PLAF7", "TRYCC", "HUMAN"]
 NOMBRES = {"METJA": "M. jannaschii", "ECOLI": "E. coli",
-           "YEAST": "S. cerevisiae", "PLAF7": "P. falciparum"}
+           "YEAST": "S. cerevisiae", "PLAF7": "P. falciparum",
+           "TRYCC": "T. cruzi", "HUMAN": "H. sapiens"}
 UMBRAL_DESORDEN = 30.0  # una proteina "muy desordenada" tiene >= 30 % de residuos con pLDDT < 50
 
+ORIGINALES = ["METJA", "ECOLI", "YEAST", "PLAF7"]
+MAX_THEILSEN = 8000  # el estimador de Theil-Sen compara todos los pares: con mas puntos se usa una muestra al azar
+
 rng = np.random.default_rng(SEED)
+# Los organismos agregados despues usan otros generadores, asi las cifras de los cuatro originales no cambian.
+rng_nuevos = np.random.default_rng(SEED + 1)
+rng_muestra = np.random.default_rng(SEED + 2)
 
 
-def boot_ci(x, fn, B, alpha=0.05):
+def gen(o):
+    return rng if o in ORIGINALES else rng_nuevos
+
+
+def boot_ci(x, fn, B, alpha=0.05, g=None):
+    g = g or rng
     x = np.asarray(x)
     n = len(x)
-    est = np.array([fn(x[rng.integers(0, n, n)]) for _ in range(B)])
+    est = np.array([fn(x[g.integers(0, n, n)]) for _ in range(B)])
     return [float(np.percentile(est, 100 * alpha / 2)), float(np.percentile(est, 100 * (1 - alpha / 2)))]
 
 
@@ -61,8 +73,8 @@ def pregunta1(df):
             "n": int(len(x)),
             "media": float(x.mean()),
             "mediana": float(np.median(x)),
-            "mediana_ic95": boot_ci(x, np.median, B_MEDIAN),
-            "media_ic95": boot_ci(x, np.mean, B_MEDIAN),
+            "mediana_ic95": boot_ci(x, np.median, B_MEDIAN, g=gen(o)),
+            "media_ic95": boot_ci(x, np.mean, B_MEDIAN, g=gen(o)),
             "prop_muy_desordenadas": k / len(x),
             "prop_muy_desordenadas_ic95": wilson(k, len(x)),
         }
@@ -109,13 +121,17 @@ def pregunta2(df):
             lx, ly = np.log(d.n_res.to_numpy(float)), np.log(d.rg.to_numpy(float))
             n = len(d)
             b_ols = ols_slope(lx, ly)
-            idx = rng.integers(0, n, (B_SLOPE, n))
+            idx = gen(o).integers(0, n, (B_SLOPE, n))
             bs = np.array([ols_slope(lx[i], ly[i]) for i in idx])
-            ts = stats.theilslopes(ly, lx, alpha=0.95)
+            if n > MAX_THEILSEN:
+                k = np.sort(rng_muestra.choice(n, MAX_THEILSEN, replace=False))
+                ts = stats.theilslopes(ly[k], lx[k], alpha=0.95)
+            else:
+                ts = stats.theilslopes(ly, lx, alpha=0.95)
             filas.append({
                 "organismo": o, "plddt_min": plddt_min, "desorden_max": dis_max, "n_min": lmin, "n_max": lmax, "n_prot": int(n),
                 "b_ols": b_ols, "b_ols_ic95": [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))],
-                "b_theilsen": float(ts.slope), "b_theilsen_ic95": [float(ts.low_slope), float(ts.high_slope)],
+                "theilsen_n": int(min(n, MAX_THEILSEN)), "b_theilsen": float(ts.slope), "b_theilsen_ic95": [float(ts.low_slope), float(ts.high_slope)],
                 "r2": float(np.corrcoef(lx, ly)[0, 1] ** 2),
             })
     # Todos los organismos juntos, variante principal (pLDDT>70, N>=50)
@@ -125,13 +141,14 @@ def pregunta2(df):
     return {"variantes": filas, "conjunto_pLDDT70_N50": conjunto}
 
 
-def spearman_ic(x, y, B):
+def spearman_ic(x, y, B, g=None):
+    g = g or rng
     x, y = np.asarray(x, float), np.asarray(y, float)
     rho = float(stats.spearmanr(x, y).statistic)
     n = len(x)
     est = []
     for _ in range(B):
-        i = rng.integers(0, n, n)
+        i = g.integers(0, n, n)
         est.append(stats.spearmanr(x[i], y[i]).statistic)
     return rho, [float(np.percentile(est, 2.5)), float(np.percentile(est, 97.5))]
 
@@ -140,8 +157,8 @@ def pregunta3(df):
     res = {}
     for o in ORDEN:
         d = df[df.organismo == o]
-        r1, ic1 = spearman_ic(d.n_res, d.plddt_mean, B_SLOPE)
-        r2, ic2 = spearman_ic(d.n_res, d.pct_lt50, B_SLOPE)
+        r1, ic1 = spearman_ic(d.n_res, d.plddt_mean, B_SLOPE, gen(o))
+        r2, ic2 = spearman_ic(d.n_res, d.pct_lt50, B_SLOPE, gen(o))
         res[o] = {"n": int(len(d)),
                   "longitud_vs_plddt_media": {"rho": r1, "ic95": ic1},
                   "longitud_vs_pct_desorden": {"rho": r2, "ic95": ic2}}
@@ -152,6 +169,8 @@ def main():
     ruta, salida = sys.argv[1], sys.argv[2]
     os.makedirs(salida, exist_ok=True)
     df = pd.read_csv(ruta)
+    # Una fila por proteina: se descartan los fragmentos (F2, F3...) de las proteinas de mas de 2700 aa (solo el humano los tiene).
+    df = df[df.fragmento == 1].copy()
     assert set(ORDEN) == set(df.organismo.unique()), "organismos inesperados"
     out = {"semilla": SEED, "n_total": int(len(df)),
            "p1_desorden": pregunta1(df), "p2_escala": pregunta2(df), "p3_longitud_confianza": pregunta3(df)}

@@ -8,6 +8,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 R = json.load(open(os.path.join(RAIZ, 'resultados', 'resultados_analisis.json'), encoding='utf-8'))
 rows = list(csv.DictReader(open(os.path.join(RAIZ, 'metricas_proteomas.csv'), encoding='utf-8')))
+rows = [r for r in rows if r['fragmento'] == '1']  # una fila por proteina (sin fragmentos)
 recs = []
 for r in rows:
     recs.append([r['uniprot'], r['organismo'], int(r['n_res']), round(float(r['plddt_mean']), 1),

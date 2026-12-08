@@ -16,7 +16,7 @@
   color-scheme: light;
   --bg:#f6f7f9; --surface:#ffffff; --ink:#1b1f24; --ink2:#5b6470; --grid:#e6e9ee; --axis:#b9c0ca;
   --border:#dde1e7; --accent:#1757ac; --accent-ink:#ffffff; --chip-on:#eaf1fb;
-  --org-1:#257de0; --org-2:#f47230; --org-3:#00b894; --org-4:#f2a600;
+  --org-1:#257de0; --org-2:#f47230; --org-3:#00b894; --org-4:#f2a600; --org-5:#8e5ad8; --org-6:#d6336c;
   --band-1:#ff7d45; --band-2:#ffdb13; --band-3:#65cbf3; --band-4:#0053d6;
   --band-ink-1:#0b0b0b; --band-ink-2:#0b0b0b; --band-ink-3:#0b0b0b; --band-ink-4:#ffffff;
   --tip-bg:#1b1f24; --tip-ink:#ffffff; --tip-ink2:#b9c0ca;
@@ -30,7 +30,7 @@
   color-scheme: dark;
   --bg:#0a0f1e; --surface:#111a33; --ink:#eef2ff; --ink2:#9aa7c7; --grid:#1d2848; --axis:#3a4770;
   --border:rgba(255,255,255,.09); --accent:#ff7d45; --accent-ink:#1a0f08; --chip-on:rgba(255,125,69,.14);
-  --org-1:#338ced; --org-2:#e76624; --org-3:#00a888; --org-4:#d28e05;
+  --org-1:#338ced; --org-2:#e76624; --org-3:#00a888; --org-4:#d28e05; --org-5:#a678e6; --org-6:#e0568a;
   --tip-bg:#eef2ff; --tip-ink:#0a0f1e; --tip-ink2:#46537a;
   --radius:22px; --card-shadow:0 18px 50px rgba(0,0,0,.35); --gap:24px;
   --font-display:"Bricolage Grotesque", system-ui, sans-serif;
@@ -43,7 +43,7 @@
   color-scheme: dark;
   --bg:#0e131a; --surface:#161c25; --ink:#e9edf3; --ink2:#9ba6b5; --grid:#252d39; --axis:#465162;
   --border:#283240; --accent:#6ea8f2; --accent-ink:#0a1220; --chip-on:rgba(110,168,242,.15);
-  --org-1:#338ced; --org-2:#e76624; --org-3:#00a888; --org-4:#d28e05;
+  --org-1:#338ced; --org-2:#e76624; --org-3:#00a888; --org-4:#d28e05; --org-5:#a678e6; --org-6:#e0568a;
   --tip-bg:#e9edf3; --tip-ink:#0e131a; --tip-ink2:#46515f;
 }
 /* intermedio: siempre oscuro, estructura del sobrio con calidez y numero destacado del llamativo */
@@ -51,7 +51,7 @@
   color-scheme: dark;
   --bg:#0b1119; --surface:#131b27; --ink:#eaf0f8; --ink2:#9fb0c6; --grid:#212c3c; --axis:#43526a;
   --border:#243246; --accent:#ff8a57; --accent-ink:#1a0f08; --chip-on:rgba(255,138,87,.13);
-  --org-1:#338ced; --org-2:#e76624; --org-3:#00a888; --org-4:#d28e05;
+  --org-1:#338ced; --org-2:#e76624; --org-3:#00a888; --org-4:#d28e05; --org-5:#a678e6; --org-6:#e0568a;
   --tip-bg:#eaf0f8; --tip-ink:#0b1119; --tip-ink2:#46546b;
   --radius:12px; --card-shadow:0 10px 30px rgba(0,0,0,.28); --gap:22px;
   --font-display:"Bricolage Grotesque", system-ui, sans-serif;
@@ -231,13 +231,13 @@ tbody tr:hover td{background:var(--chip-on)}
   </div>
 
   <header class="hero hero-sobrio">
-    <h1>Desorden y tamaño en cuatro proteomas de AlphaFold</h1>
-    <p class="lead">Las proteínas son cadenas que se doblan hasta formar figuras en 3D. AlphaFold predice esas figuras y dice cuán seguro está de cada tramo. Acá comparamos 17.366 proteínas de una arquea, una bacteria, una levadura y el parásito de la malaria: ¿cuánto “hilo suelto” tiene cada una?</p>
+    <h1>Desorden y tamaño en seis proteomas de AlphaFold</h1>
+    <p class="lead">Las proteínas son cadenas que se doblan hasta formar figuras en 3D. AlphaFold predice esas figuras y dice cuán seguro está de cada tramo. Acá comparamos 56.952 proteínas de una arquea, una bacteria, una levadura, los parásitos de la malaria y del mal de Chagas, y el ser humano: ¿cuánto “hilo suelto” tiene cada una?</p>
   </header>
   <header class="hero hero-llam">
     <div class="big" id="bigNum">47%</div>
     <h1>de las proteínas del parásito de la malaria tienen al menos 30% de sus residuos con confianza muy baja</h1>
-    <p class="lead">Es una señal de desorden: zonas sin forma fija. Aparece muy poco en bacterias y arqueas. Explorá las 17.366 proteínas de cuatro organismos.</p>
+    <p class="lead">Es una señal de desorden: zonas sin forma fija. Aparece muy poco en bacterias y arqueas. Explorá las 56.952 proteínas de seis organismos.</p>
     <span class="vs">En <i>E. coli</i>: <b id="bigEcoli">1,2%</b></span>
   </header>
 
@@ -319,7 +319,7 @@ tbody tr:hover td{background:var(--chip-on)}
       <p><b>Es un nombre de UniProt, no de AlphaFold.</b> Significa que nadie demostró en el laboratorio qué hace esa proteína. No quiere decir que sea inútil ni que no exista: casi siempre es una proteína real, a veces muy conservada entre especies.</p>
       <p><b>Cómo se llega a ese estado.</b> Los genes se detectan leyendo el genoma con programas que buscan secuencias con pinta de gen. La función se asigna después, por homología: si la secuencia se parece a la de una proteína ya estudiada, se le copia el nombre. Si no hay un parecido útil, queda sin nombre.</p>
       <p><b>Por qué hay tantas.</b> Estudiar una proteína en el laboratorio es lento y caro, y la ciencia se concentra en organismos modelo y en lo que importa para la salud. Un organismo de ambientes extremos como <i>M. jannaschii</i> (arquea que vive sin oxígeno y a unos 85 °C) es difícil de cultivar y poco estudiado, y por eso casi la mitad de sus proteínas no tiene nombre.</p>
-      <p class="small">Hipótesis, no comprobada con estos datos: en el parásito, las “uncharacterized” tienen más desorden (mediana 49% contra 24%), quizá porque las proteínas con zonas flexibles son más difíciles de estudiar. Además, la forma 3D que predice AlphaFold ayuda a formular ideas sobre la función, pero no la demuestra.</p>
+      <p class="small">Hipótesis, no comprobada con estos datos: en el parásito de la malaria, las “uncharacterized” tienen más desorden (mediana 49% contra 24%), quizá porque las proteínas con zonas flexibles son más difíciles de estudiar. Además, la forma 3D que predice AlphaFold ayuda a formular ideas sobre la función, pero no la demuestra.</p>
     </details>
     <div class="ctl">
       <input type="search" id="q" placeholder="Buscar, por ejemplo: kinase, ribosomal o P0AA25" aria-label="Buscar proteína">
@@ -393,7 +393,7 @@ tbody tr:hover td{background:var(--chip-on)}
     <h2 id="h-nt">Cómo leer este tablero</h2>
     <ul class="notes" style="margin-top:14px">
       <li><b>Son modelos, no mediciones.</b>Las estructuras las predice AlphaFold. Un pLDDT bajo se asocia a desorden, pero no lo mide.</li>
-      <li><b>Cuatro organismos.</b>Dos procariotas y dos eucariotas. Las comparaciones describen estos proteomas y no sostienen leyes generales.</li>
+      <li><b>Seis organismos.</b>Dos procariotas y cuatro eucariotas. Las comparaciones describen estos proteomas y no sostienen leyes generales. En el humano se cuenta una sola fila por proteína: se descartan los fragmentos de las proteínas de más de 2.700 aminoácidos.</li>
       <li><b>Desorden.</b>Aquí, un residuo es desordenado si su pLDDT es menor a 50. Una proteína es muy desordenada si lo son al menos 30% de sus residuos.</li>
       <li><b>El 3D es un dibujo simple.</b>Se muestra solo el esqueleto (un punto por aminoácido). Los tramos en espiral o en lámina se engrosan con una regla geométrica aproximada, no con la anotación oficial.</li>
       <li><b>Tamaño.</b>El radio de giro se calcula con los carbonos alfa. El ajuste de la vista de tamaño usa proteínas de 50 residuos o más y pLDDT medio mayor a 70.</li>
@@ -406,10 +406,12 @@ tbody tr:hover td{background:var(--chip-on)}
 <script>
 (function(){
 'use strict';
-var STATS = {"METJA":{"n":1773,"media":3.643260011280316,"media_ic":[3.214677805978567,4.076949097574731],"mediana":0.52,"mediana_ic":[0.41,0.64],"prop":0.02763677382966723,"prop_ic":[0.02096767198109846,0.03634833579903047],"rho_d":{"rho":0.0516299137847934,"ic":[0.005068411663731666,0.09717819583049213]},"ts":{"b":0.335272624126701,"ic":[0.32193083395349475,0.3480396610322664],"nprot":1681}},"ECOLI":{"n":4370,"media":3.0774370709382155,"media_ic":[2.8729961098398173,3.290733466819222],"mediana":0.89,"mediana_ic":[0.804875,0.97],"prop":0.012356979405034324,"prop_ic":[0.009483416758315159,0.016087116589252007],"rho_d":{"rho":0.1124324611006251,"ic":[0.08282783280513235,0.14094338104331375]},"ts":{"b":0.3256224916349673,"ic":[0.3161313802552816,0.3348769641998824],"nprot":4102}},"YEAST":{"n":6055,"media":18.793440132122214,"media_ic":[18.297392568125517,19.30526857968621],"mediana":11.92,"mediana_ic":[11.31,12.42],"prop":0.22923203963666391,"prop_ic":[0.21881824917935933,0.2399891775781921],"rho_d":{"rho":0.2792747775607718,"ic":[0.25449487551908573,0.3028706988238313]},"ts":{"b":0.3122096746906625,"ic":[0.30006854602185834,0.32418227492453816],"nprot":4220}},"PLAF7":{"n":5168,"media":32.966942724458214,"media_ic":[32.26098108552631,33.69632294891641],"mediana":27.345,"mediana_ic":[26.520000000000003,28.510125000000002],"prop":0.4709752321981424,"prop_ic":[0.4573929018969063,0.484600679618469],"rho_d":{"rho":0.6248904854892736,"ic":[0.6072225452220138,0.6430665099300564]},"ts":{"b":0.29216894585229014,"ic":[0.2744820058309951,0.3095319934601904],"nprot":2408}}};
-var ORGS=['METJA','ECOLI','YEAST','PLAF7'];
-var NAME={METJA:'M. jannaschii',ECOLI:'E. coli',YEAST:'S. cerevisiae',PLAF7:'P. falciparum'};
-var GROUP={METJA:'Arquea',ECOLI:'Bacteria',YEAST:'Levadura',PLAF7:'Protista parásito'};
+var STATS = {"METJA":{"n":1773,"media":3.643260011280316,"media_ic":[3.214677805978567,4.076949097574731],"mediana":0.52,"mediana_ic":[0.41,0.64],"prop":0.02763677382966723,"prop_ic":[0.02096767198109846,0.03634833579903047],"rho_d":{"rho":0.0516299137847934,"ic":[0.005068411663731666,0.09717819583049213]},"ts":{"b":0.335272624126701,"ic":[0.32193083395349475,0.3480396610322664],"nprot":1681}},"ECOLI":{"n":4370,"media":3.0774370709382155,"media_ic":[2.8729961098398173,3.290733466819222],"mediana":0.89,"mediana_ic":[0.804875,0.97],"prop":0.012356979405034324,"prop_ic":[0.009483416758315159,0.016087116589252007],"rho_d":{"rho":0.1124324611006251,"ic":[0.08282783280513235,0.14094338104331375]},"ts":{"b":0.3256224916349673,"ic":[0.3161313802552816,0.3348769641998824],"nprot":4102}},"YEAST":{"n":6055,"media":18.793440132122214,"media_ic":[18.297392568125517,19.30526857968621],"mediana":11.92,"mediana_ic":[11.31,12.42],"prop":0.22923203963666391,"prop_ic":[0.21881824917935933,0.2399891775781921],"rho_d":{"rho":0.2792747775607718,"ic":[0.25449487551908573,0.3028706988238313]},"ts":{"b":0.3122096746906625,"ic":[0.30006854602185834,0.32418227492453816],"nprot":4220}},"PLAF7":{"n":5168,"media":32.966942724458214,"media_ic":[32.26098108552631,33.69632294891641],"mediana":27.345,"mediana_ic":[26.520000000000003,28.510125000000002],"prop":0.4709752321981424,"prop_ic":[0.4573929018969063,0.484600679618469],"rho_d":{"rho":0.6248904854892736,"ic":[0.6072225452220138,0.6430665099300564]},"ts":{"b":0.29216894585229014,"ic":[0.2744820058309951,0.3095319934601904],"nprot":2408}},"TRYCC":{"n":19036,"media":26.052711704139526,"media_ic":[25.73319155810044,26.373630121874342],"mediana":20.46,"mediana_ic":[20.07,20.9],"prop":0.36031729354906494,"prop_ic":[0.3535260941240298,0.3671648574532286],"rho_d":{"rho":0.18259927241752302,"ic":[0.16822731907555688,0.1961661283090313]},"ts":{"b":0.33584553676395257,"ic":[0.32732614724335146,0.34425504832733916],"nprot":10513}},"HUMAN":{"n":20550,"media":22.686851094890514,"media_ic":[22.36957560827251,22.98346386861314],"mediana":16.36,"mediana_ic":[16.01,16.67],"prop":0.2904136253041363,"prop_ic":[0.28424665925132575,0.29665893364075635],"rho_d":{"rho":0.35830858066999716,"ic":[0.34546139480282323,0.37116911544038345]},"ts":{"b":0.3435628572585599,"ic":[0.33420244841750607,0.3528524764890315],"nprot":13576}}};
+var ORGS=['METJA','ECOLI','YEAST','PLAF7','TRYCC','HUMAN'];
+var ORIG=['METJA','ECOLI','YEAST','PLAF7'];
+var NOTA4=' Esta sección cubre los cuatro primeros proteomas: todavía no se calculó para T. cruzi ni para el humano.';
+var NAME={METJA:'M. jannaschii',ECOLI:'E. coli',YEAST:'S. cerevisiae',PLAF7:'P. falciparum',TRYCC:'T. cruzi',HUMAN:'H. sapiens'};
+var GROUP={METJA:'Arquea',ECOLI:'Bacteria',YEAST:'Levadura',PLAF7:'Protista parásito',TRYCC:'Protista parásito',HUMAN:'Mamífero'};
 var BANDS=[{k:'d',n:'Muy baja (< 50)'},{k:'b2',n:'Baja (50–70)'},{k:'b3',n:'Confiable (70–90)'},{k:'b4',n:'Muy alta (> 90)'}];
 var SVGNS='http://www.w3.org/2000/svg';
 var nfs={};
@@ -722,6 +724,7 @@ function init3d(){
   ORGS.forEach(function(o){
     var g=document.createElement('optgroup');g.label=NAME[o]+' · '+GROUP[o];
     var L=Array.from(GAL).filter(function(u){return UM[u].o===o;}).sort(function(a,b){return UM[a].nm.localeCompare(UM[b].nm);});
+    if(!L.length)return;
     L.forEach(function(u){var op=document.createElement('option');op.value=u;op.textContent=UM[u].nm.slice(0,60)+' ('+u+')';g.appendChild(op);});
     sel.appendChild(g);
   });
@@ -786,12 +789,12 @@ function renderVal(V0){
   var sec=$('secVal');if(!V0){return;}
   sec.hidden=false;
   var m=V0.meta;
-  $('valDesc').textContent='Comparamos las predicciones con estructuras resueltas en laboratorio (Protein Data Bank): '+fmt(V0.disorder.ALL.n_prot,0)+' proteínas de los cuatro organismos que tienen al menos una. Dos pruebas, una por columna.';
+  $('valDesc').textContent='Comparamos las predicciones con estructuras resueltas en laboratorio (Protein Data Bank): '+fmt(V0.disorder.ALL.n_prot,0)+' proteínas de los cuatro primeros organismos que tienen al menos una. Dos pruebas, una por columna.';
   var g=$('valDis');g.textContent='';
   ORGS.concat(['ALL']).forEach(function(o){
     var s=V0.disorder[o];if(!s)return;
     var c=mk('div','vcard',null,g);
-    var t=mk('div','o',null,c);if(o!=='ALL'){var d=mk('span','dot',null,t);d.style.background=orgVar(o);mk('span',null,NAME[o],t);}else{t.style.fontStyle='normal';t.style.fontWeight='700';t.textContent='Los cuatro juntos';}
+    var t=mk('div','o',null,c);if(o!=='ALL'){var d=mk('span','dot',null,t);d.style.background=orgVar(o);mk('span',null,NAME[o],t);}else{t.style.fontStyle='normal';t.style.fontWeight='700';t.textContent='Los cuatro primeros juntos';}
     mk('div','k','Acierto (AUC)',c);
     mk('div','v',fmt(s.auc,2),c);
     mk('div','s','IC 95%: '+fmt(s.auc_lo,2)+' a '+fmt(s.auc_hi,2)+' · '+fmt(s.n_prot,0)+' proteínas',c);
@@ -825,10 +828,10 @@ function renderGO(){
   $('secGO').hidden=false;
   var sel=$('goOrg');
   if(!sel.options.length){
-    ORGS.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=NAME[o];sel.appendChild(op);});
+    ORIG.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=NAME[o];sel.appendChild(op);});
     sel.value='YEAST';sel.addEventListener('change',renderGO);
   }
-  $('goDesc').textContent='Comparamos las proteínas muy desordenadas (30% o más de sus residuos con pLDDT menor a 50) con el resto de su propio proteoma, usando las funciones que UniProt les asigna (Gene Ontology). Solo se muestran las diferencias que resisten la corrección por comparar cientos de funciones a la vez (q menor a 0,05).';
+  $('goDesc').textContent='Comparamos las proteínas muy desordenadas (30% o más de sus residuos con pLDDT menor a 50) con el resto de su propio proteoma, usando las funciones que UniProt les asigna (Gene Ontology). Solo se muestran las diferencias que resisten la corrección por comparar cientos de funciones a la vez (q menor a 0,05).'+NOTA4;
   var o=sel.value,S=GOD.org[o],C=GOD.cov[o];
   var tb=$('goBody');tb.textContent='';
   S.enr.forEach(function(r){
@@ -849,11 +852,11 @@ function renderCands(){
   $('secCand').hidden=false;
   var sel=$('candOrg');
   if(!sel.options.length){
-    var o0=document.createElement('option');o0.value='all';o0.textContent='Los cuatro organismos';sel.appendChild(o0);
-    ORGS.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=NAME[o];sel.appendChild(op);});
+    var o0=document.createElement('option');o0.value='all';o0.textContent='Los cuatro primeros organismos';sel.appendChild(o0);
+    ORIG.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=NAME[o];sel.appendChild(op);});
     sel.addEventListener('change',renderCands);
   }
-  $('candDesc').textContent='De las proteínas “uncharacterized” (sin función demostrada), estas tienen una estructura que AlphaFold predice con mucha seguridad y de forma compacta: buenas candidatas para estudiar en el laboratorio. Son '+fmt(CANDS.total,0)+' en total; mostramos las 25 más seguras de cada organismo. Por parecido de secuencia, '+fmt(CANDS.resumen.A,0)+' de las '+fmt(CANDS.total,0)+' ya tienen un dominio o una familia con función conocida (InterPro); '+fmt(CANDS.resumen.B,0)+' solo parecen a familias de función desconocida y '+fmt(CANDS.resumen.C,0)+' no se parecen a nada anotado. Los criterios son confianza media de 85 o más, 5% o menos de residuos muy inciertos, entre 80 y 800 aminoácidos, y tamaño a lo sumo 15% mayor que el esperado para una proteína compacta.';
+  $('candDesc').textContent='De las proteínas “uncharacterized” (sin función demostrada), estas tienen una estructura que AlphaFold predice con mucha seguridad y de forma compacta: buenas candidatas para estudiar en el laboratorio. Son '+fmt(CANDS.total,0)+' en total; mostramos las 25 más seguras de cada organismo. Por parecido de secuencia, '+fmt(CANDS.resumen.A,0)+' de las '+fmt(CANDS.total,0)+' ya tienen un dominio o una familia con función conocida (InterPro); '+fmt(CANDS.resumen.B,0)+' solo parecen a familias de función desconocida y '+fmt(CANDS.resumen.C,0)+' no se parecen a nada anotado. Los criterios son confianza media de 85 o más, 5% o menos de residuos muy inciertos, entre 80 y 800 aminoácidos, y tamaño a lo sumo 15% mayor que el esperado para una proteína compacta.'+NOTA4;
   var f=sel.value,L=CANDS.rows.filter(function(r){return f==='all'||r.o===f;});
   var tb=$('candBody');tb.textContent='';
   L.forEach(function(r){
