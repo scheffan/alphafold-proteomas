@@ -54,4 +54,11 @@ def test_version_de_github_pages_solo_tiene_el_estilo_intermedio(tmp_path):
                    check=True, cwd=RAIZ)
     h = salida.read_text(encoding='utf-8')
     assert "s0='intermedio';" in h and "localStorage.getItem('af-style2')" not in h
-    assert 'hashchange' not in h and '.ctls{display:none}' in h
+    assert "h==='sobrio'" not in h and 'openFromHash' in h and '.ctls{display:none}' in h
+
+
+def test_tablero_tiene_enlaces_directos_comparacion_y_exportar():
+    h = open(os.path.join(RAIZ, "dashboard", "index.html"), encoding="utf-8").read()
+    for ident in ("b-cmp", "sel3d2", "cv3d2", "same-scale", "b-link", "dl-csv", "dl-bars", "dl-bands", "dl-3d"):
+        assert 'id="%s"' % ident in h, ident
+    assert "function openFromHash" in h and "function exportCsv" in h and "function composePng" in h
