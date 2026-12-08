@@ -120,7 +120,7 @@ Para proteínas compactas se espera Rg ∝ N^b con b cercano a 1/3 (polímero co
 | *T. cruzi* | 10513 | 0,336* [0,327; 0,344] | 0,304 [0,296; 0,313] | 0,30 |
 | *H. sapiens* | 13576 | 0,344* [0,334; 0,353] | 0,327 [0,320; 0,334] | 0,36 |
 
-\* En *T. cruzi* y *H. sapiens* el estimador de Theil-Sen se calculó sobre una muestra al azar de 8.000 proteínas (el cálculo exacto compara todos los pares de puntos y necesita memoria proporcional al cuadrado de la cantidad de proteínas). El IC de esa fila refleja la muestra de 8.000, no la cantidad total de proteínas. OLS y R² usan todas.
+\* En *T. cruzi* y *H. sapiens* el estimador de Theil-Sen se calculó sobre una muestra al azar de 8.000 proteínas (el cálculo exacto compara todos los pares de puntos y necesita memoria proporcional al cuadrado de la cantidad de proteínas). El IC de esa fila refleja la muestra de 8.000, no la cantidad total de proteínas. OLS y R² usan todas. Control (variante principal): con 10 muestras distintas de 8.000 el exponente varió entre 0,330 y 0,339 en *T. cruzi* y entre 0,343 y 0,348 en el humano, y el cálculo exacto con todos los pares dio 0,335 y 0,344, es decir, la muestra mueve el valor menos que el ancho del IC.
 
 **Sensibilidad.** Rango del exponente a través de las 12 variantes de filtro y de rango de longitudes (detalle completo en `resultados/escala_variantes.csv`):
 
